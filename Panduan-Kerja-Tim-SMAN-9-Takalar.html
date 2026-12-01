@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panduan Kerja Tim | Website SMA Negeri 9 Takalar</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    :root { --ink: #192b2d; --muted: #435859; --accent: #006456; --rule: #baccc8; --wash: #eff6f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #e7eceb; font: 10.8pt/1.43 "Segoe UI", Calibri, sans-serif; }
+    .page { display: flex; flex-direction: column; width: 210mm; min-height: 296mm; margin: 7mm auto; padding: 13mm 17mm 11mm; background: white; break-after: page; }
+    .page:last-child { break-after: auto; }
+    header, footer { display: flex; justify-content: space-between; gap: 1em; color: var(--muted); font-size: 9pt; }
+    header { border-bottom: 1.4pt solid var(--accent); padding-bottom: 2mm; margin-bottom: 6mm; }
+    footer { border-top: 0.6pt solid var(--rule); padding-top: 2mm; margin-top: auto; }
+    main { padding-bottom: 5mm; }
+    h1, h2, h3 { margin: 0; line-height: 1.17; }
+    h1 { font-size: 27pt; } h2 { font-size: 23pt; } h3 { font-size: 13pt; margin: 5mm 0 1.7mm; }
+    .section { margin: 0 0 1.5mm; font-size: 10pt; font-weight: 700; color: var(--accent); }
+    .lead { font-size: 12.2pt; color: var(--muted); margin: 2.2mm 0 4mm; }
+    p { margin: 1.2mm 0 2mm; }
+    ol, ul { padding-left: 6.5mm; margin: 1.7mm 0 3mm; }
+    li { padding-left: 1.1mm; margin-bottom: 1.6mm; }
+    ol > li::marker { color: var(--accent); font-weight: 700; }
+    .steps > li { margin-bottom: 2.6mm; }
+    a { color: var(--accent); text-underline-offset: 0.15em; }
+    code, pre { font-family: Consolas, "Courier New", monospace; font-size: 0.91em; overflow-wrap: anywhere; }
+    pre { background: var(--wash); padding: 2.5mm 4mm; margin: 2mm 0; line-height: 1.4; white-space: pre-wrap; }
+    table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 10.1pt; line-height: 1.34; }
+    th, td { padding: 1.9mm 2mm; vertical-align: top; text-align: left; border-bottom: 0.6pt solid var(--rule); }
+    th { color: var(--accent); background: var(--wash); font-weight: 700; }
+    aside { padding: 1.1mm 0 1.1mm 3.5mm; border-left: 2pt solid var(--accent); margin: 3mm 0; }
+    tr, aside, li { break-inside: avoid; }
+    #demo th, #demo td { padding-block: 1.1mm; }
+    #demo main { padding-bottom: 2mm; }
+    @media print { body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .page { margin: 0; } }
+    @media screen and (max-width: 800px) { .page { width: 100%; min-height: auto; margin: 0 0 1rem; padding: 1.1rem; } h1 { font-size: 23pt; } h2 { font-size: 19pt; } table { font-size: 9.5pt; } }
+  </style>
+</head>
+<body>
+  <section class="page" id="peta">
+    <header><span>SMA Negeri 9 Takalar</span><span>Panduan kerja tim</span></header>
+    <main>
+      <p class="section">Mulai di sini</p>
+      <h1>Website SMA Negeri 9 Takalar</h1>
+      <p class="lead">Pembagian kerja empat anggota, dari laptop masing-masing sampai demo Pengumuman untuk dosen pembimbing.</p>
+      <aside><strong>Target pertama:</strong> operator membuat draf, menerbitkan, mengedit, lalu menarik atau menghapus satu pengumuman. Dosen melihat perubahan dari jendela pengunjung tanpa login, tanpa siapa pun mengubah kode selama demo.</aside>
+      <h3>Siapa mengerjakan apa?</h3>
+      <table>
+        <thead><tr><th>Penanggung jawab</th><th>Hasil yang ditunggu rekan</th><th>Langkah</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Muh Arfan Maulana</strong><br>UI/UX</td><td>Rancangan Figma situs publik dan panel admin untuk HP/laptop, prototipe alur Pengumuman, dan panduan untuk pengembang.</td><td><a href="#arfan">Hlm. 4</a></td></tr>
+          <tr><td><strong>Nur Syahlan Ruslan</strong><br>Deployment</td><td>Alamat HTTPS server demo, identitas versi terpasang, catatan rilis, dan langkah pemulihan.</td><td><a href="#nur">Hlm. 5</a></td></tr>
+          <tr><td><strong>Muh Yahya</strong><br>Seluruh frontend</td><td>Semua halaman publik dan panel admin dalam Blade: daftar/detail, login, form, perubahan status, dan konfirmasi hapus.</td><td><a href="#yahya">Hlm. 6</a></td></tr>
+          <tr><td><strong>Khaidir</strong><br>Backend dan database</td><td>Aplikasi dasar, migration, akun operator, autentikasi, validasi dan data untuk kedua tampilan.</td><td><a href="#khaidir">Hlm. 7</a></td></tr>
+        </tbody>
+      </table>
+      <h3>Urutan kerja bersama</h3>
+      <ol>
+        <li><strong>Yahya menangani seluruh frontend.</strong> Arfan menyerahkan desain publik dan admin ke Yahya untuk diterjemahkan ke Blade. Khaidir menghubungkan kedua tampilan ke backend dan MySQL.</li>
+        <li><strong>Mulai di laptop masing-masing.</strong> Arfan memetakan alur di Figma. Syahlan memeriksa hosting. Yahya menyiapkan halaman publik dan panel; Khaidir menyiapkan rute, akun operator, dan database sesuai <a href="#kontrak">halaman 3</a>.</li>
+        <li><strong>Gabungkan dan uji satu versi.</strong> Setelah tampilan tersambung ke MySQL, Syahlan memasang versi demo. Tim menjalankan skenario <a href="#demo">halaman 8</a> bersama; Arfan meninjau apakah tampilan dan navigasinya sesuai rancangan.</li>
+        <li><strong>Setelah Pengumuman lulus,</strong> lanjutkan Berita dan Agenda, ringkasan Beranda, lalu Profil, Kontak, dan Penerimaan Siswa Baru.</li>
+      </ol>
+      <p><strong>Batas data:</strong> tandai contoh dengan <strong>[DEMO]</strong>, hanya untuk pengembangan/demo. Jangan menyajikan kontak, jadwal resmi, atau foto tanpa konfirmasi sekolah. Jangan mengumpulkan data pribadi siswa.</p>
+    </main>
+    <footer><span>Acuan fitur: PRD proyek. Pembagian peran: revisi tim.</span><span>1 / 8</span></footer>
+  </section>
+
+  <section class="page" id="laptop">
+    <header><span>SMA Negeri 9 Takalar</span><span>Persiapan bersama</span></header>
+    <main>
+      <p class="section">Sebelum mulai membuat fitur</p>
+      <h2>Cara bekerja di empat laptop</h2>
+      <p class="lead">Gunakan satu repositori. Database lokal untuk pengembangan; server demo punya database terpisah yang bisa diuji dari HP maupun laptop.</p>
+      <ol class="steps">
+        <li><strong>Khaidir: bagikan satu versi dasar.</strong> Manifest proyek mencantumkan Laravel 12, PHP 8.2 atau lebih baru dalam seri 8, serta <code>pdo_mysql</code>. Gunakan Blade dan MySQL. Sebelum rekan melakukan setup, pastikan kerangka Laravel lengkap, <code>artisan</code> tersedia, dan versi dasar bisa dijalankan. Bagikan repositori bersama, <code>composer.lock</code>, <code>.env.example</code> tanpa rahasia, dan README.</li>
+        <li><strong>Semua: pisahkan area kerja dan branch GitHub.</strong> Yahya: <code>frontend/yahya</code> (publik/admin). Khaidir: <code>backend/khaidir</code>. Syahlan: deployment. Arfan: Figma. Gabungkan lewat pull request; jangan menimpa pekerjaan rekan. Panduan clone dan preview ada di README repositori.</li>
+        <li><strong>Pengembang: jalankan aplikasi lokal.</strong> Ambil versi dasar yang sama. Aktifkan PHP, Composer, <code>pdo_mysql</code>, dan MySQL. Buat database lokal, misalnya <code>sman9takalar_demo</code>. Dari folder <code>portal</code>, jalankan <code>composer install</code>. Pada setup pertama di Windows, jalankan <code>Copy-Item .env.example .env</code> hanya jika <code>.env</code> belum ada. Arfan dapat mulai mendesain tanpa setup ini.</li>
+        <li><strong>Setiap pengembang: sambungkan database sendiri.</strong> Isi <code>DB_CONNECTION=mysql</code>, <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, dan <code>DB_PASSWORD</code> sesuai MySQL lokal. Ikuti petunjuk akun operator dari Khaidir. Jangan bagikan <code>.env</code>, kata sandi, atau salinan database.</li>
+        <li><strong>Sesudah migration dan seeder dari Khaidir tersedia,</strong> jalankan urutan berikut. <code>key:generate</code> hanya untuk setup pertama; <code>DemoSeeder</code> adalah nama yang diusulkan untuk data lokal/demo, bukan perintah produksi.</li>
+      </ol>
+      <pre>php artisan key:generate
+php artisan migrate
+php artisan db:seed --class=DemoSeeder
+php artisan serve</pre>
+      <p>Buka alamat yang dicetak Artisan. Bila versi dasar memakai Vite, ikuti perintah aset di README Khaidir; contohnya <code>npm ci</code> bila ada lockfile, lalu <code>npm run dev</code> di terminal kedua.</p>
+      <aside><strong>Serah terima:</strong> Arfan mengirim semua desain ke Yahya. Khaidir mengambil frontend Blade dari GitHub, menyambungkan backend, lalu memberi Syahlan versi teruji dan migration. Syahlan membagikan URL demo dan versi ke tim.</aside>
+    </main>
+    <footer><span>Perintah di atas adalah panduan untuk tahap implementasi.</span><span>2 / 8</span></footer>
+  </section>
+
+  <section class="page" id="kontrak">
+    <header><span>SMA Negeri 9 Takalar</span><span>Kesepakatan lintas peran</span></header>
+    <main>
+      <p class="section">Khaidir menyiapkan rute; Arfan merancang layar untuk setiap status</p>
+      <h2>Kontrak data dan tindakan</h2>
+      <p class="lead">Kontrak lengkap route bernama dan variabel tersedia di <code>portal/README.md</code>. Jika berubah, Khaidir menyepakati pembaruannya dengan Yahya; Arfan menyesuaikan desain dan Syahlan mengecek rilis.</p>
+      <h3>Jalur pertama: Pengumuman</h3>
+      <table>
+        <thead><tr><th>Tampilan</th><th>Permintaan atau halaman</th><th>Hasil yang diharapkan</th></tr></thead>
+        <tbody>
+          <tr><td>Yahya (frontend publik)</td><td><code>GET /</code>, <code>GET /pengumuman</code>, <code>GET /pengumuman/{slug}</code></td><td>Tanpa login. Daftar menerima <code>$daftar</code>, detail menerima <code>$item</code>. Draf atau konten terhapus: 404.</td></tr>
+          <tr><td>Yahya</td><td><code>GET</code> dan <code>POST /admin/login</code>; <code>POST /admin/logout</code></td><td>Masuk dengan email/kata sandi; setelah keluar, panel kembali terlindungi.</td></tr>
+          <tr><td>Yahya</td><td><code>GET /admin/publikasi</code> dan <code>GET /admin/publikasi/buat</code>; <code>POST /admin/publikasi</code></td><td>Daftar semua status; filter <code>type</code> dan <code>status</code>. Form baru memilih draf atau terbit.</td></tr>
+          <tr><td>Yahya</td><td><code>GET /admin/publikasi/{id}/edit</code>; <code>PATCH</code> atau <code>DELETE /admin/publikasi/{id}</code></td><td>Edit mempertahankan status. Hapus hanya setelah konfirmasi.</td></tr>
+          <tr><td>Yahya</td><td><code>PATCH /admin/publikasi/{id}/terbitkan</code> atau <code>/admin/publikasi/{id}/tarik</code></td><td>Tindakan tersendiri untuk berubah status. Semua rute pengelolaan wajib autentikasi di server.</td></tr>
+        </tbody>
+      </table>
+      <h3>Bidang yang dipakai bersama</h3>
+      <p><strong>Form ke backend:</strong> <code>type</code> = <code>announcement</code>, <code>news</code>, atau <code>event</code>; <code>title</code> dan <code>body</code> wajib. Saat membuat, <code>status</code> = <code>draft</code> atau <code>published</code>. <code>event_date</code> wajib untuk agenda; <code>location</code> opsional. Backend mengisi <code>author_id</code>, <code>slug</code>, dan <code>published_at</code>.</p>
+      <p><strong>Backend ke Beranda:</strong> sepakati koleksi <code>$pengumumanTerbaru</code>, <code>$beritaTerbaru</code>, dan <code>$agendaTerdekat</code>. Saat kosong, kirim koleksi kosong, bukan daftar contoh dari Blade.</p>
+      <h3>Arti status untuk semua layar</h3>
+      <ul>
+        <li><strong>Draf:</strong> terlihat di admin; <code>published_at = NULL</code>. Tidak ada di Beranda atau daftar publik; URL detail publik mengembalikan HTTP 404.</li>
+        <li><strong>Terbit:</strong> isi waktu terbit saat diterbitkan. Edit konten terbit langsung berlaku tanpa mengganti waktu terbit atau slug. Slug unik per jenis, bukan berubah saat judul berubah.</li>
+        <li><strong>Tarik:</strong> kembali ke draf dan kosongkan waktu terbit. <strong>Hapus:</strong> hilang juga dari daftar admin. Keduanya menutup URL detail publik.</li>
+      </ul>
+    </main>
+    <footer><span>Label layar: Pengumuman, Berita, Agenda, Draf, Terbit.</span><span>3 / 8</span></footer>
+  </section>
+
+  <section class="page" id="arfan">
+    <header><span>SMA Negeri 9 Takalar</span><span>Lembar kerja anggota 1</span></header>
+    <main>
+      <p class="section">UI/UX | Desain situs publik dan panel admin</p>
+      <h2>Muh Arfan Maulana</h2>
+      <p class="lead">Rancang agar pengunjung mudah menemukan pengumuman dan operator tahu kapan tulisannya bisa dibaca publik. Gunakan <a href="https://www.figma.com/design/qOO7HBcegWaw9JBwFs5kYx">file Figma tim</a> untuk versi HP dan laptop.</p>
+      <h3>Kerjakan berurutan</h3>
+      <ol class="steps">
+        <li><strong>Petakan dua alur Pengumuman.</strong> Gambar jalur pengunjung dari Beranda ke daftar lalu detail. Di jalur operator, tunjukkan kapan draf menjadi terbit dan sebaliknya. Cocokkan tindakan dan statusnya dengan Yahya dan Khaidir di <a href="#kontrak">halaman 3</a>.</li>
+        <li><strong>Rancang layar publik untuk HP dan laptop.</strong> Mulai dari Beranda, menu, daftar Pengumuman, dan detail pada lebar 390 dan 1440 piksel. Sertakan daftar kosong dan halaman 404 tanpa membocorkan isi draf. Setelah alur pertama siap, lanjutkan Berita, Agenda, Profil, Kontak, dan Penerimaan Siswa Baru.</li>
+        <li><strong>Rancang panel operator.</strong> Siapkan layar login, daftar dengan filter, serta form tambah dan edit. Bedakan tombol <em>Simpan draf</em>, <em>Terbitkan</em>, dan <em>Tarik ke draf</em>. Untuk hapus, tampilkan judul pengumuman serta pilihan <em>Batal</em> dan <em>Hapus</em>.</li>
+        <li><strong>Lengkapi tiap keadaan layar.</strong> Pakai label teks <em>Draf</em> dan <em>Terbit</em>, bukan warna saja. Tunjukkan pesan sukses, galat di dekat isian, dan isian yang tetap terisi saat validasi gagal. Pastikan label, fokus keyboard, dan tombol terbaca pada kedua ukuran.</li>
+        <li><strong>Hubungkan layar menjadi prototipe yang bisa diklik.</strong> Minta satu rekan mencari pengumuman tanpa arahan dan satu rekan mencoba menyimpan draf lalu menerbitkannya. Catat langkah yang membingungkan dan perbaiki label atau navigasinya sebelum serah terima.</li>
+        <li><strong>Bagikan versi desain yang siap dibuat.</strong> Kirim tautan layar publik dan admin ke Yahya. Sertakan komponen, contoh isi [DEMO], serta catatan perubahan menu, urutan konten, dan letak tombol dari laptop ke HP.</li>
+      </ol>
+      <aside><strong>Hasil akhir:</strong> tim dapat mengikuti alur Pengumuman di prototipe HP dan laptop, serta mengetahui layar, pesan, dan tindakan yang perlu dibuat tanpa menebak.</aside>
+      <p><strong>Saat integrasi:</strong> buka URL demo dari Syahlan, bandingkan tampilan dengan rancangan, lalu kirim selisihnya ke pengembang layar terkait. Uji fungsi pada <a href="#demo">halaman 8</a> dilakukan bersama tim.</p>
+    </main>
+    <footer><span>Arfan menyerahkan desain dan prototipe, bukan implementasi Blade.</span><span>4 / 8</span></footer>
+  </section>
+
+  <section class="page" id="nur">
+    <header><span>SMA Negeri 9 Takalar</span><span>Lembar kerja anggota 2</span></header>
+    <main>
+      <p class="section">Deployment | Penanggung jawab server demo dan rilis</p>
+      <h2>Nur Syahlan Ruslan</h2>
+      <p class="lead">Pasang satu versi aplikasi pada server uji (staging) agar tim dan dosen bisa membukanya tanpa menyalakan laptop pengembang.</p>
+      <h3>Kerjakan berurutan</h3>
+      <ol class="steps">
+        <li><strong>Siapkan tujuan demo.</strong> Pilih hosting yang disetujui tim: PHP 8.2 yang kompatibel dengan dependensi, <code>pdo_mysql</code>, MySQL persisten, dan HTTPS. Pastikan ada cara menjalankan perintah Laravel. Minta Khaidir memberi versi kode, daftar migration, dan prosedur membuat akun operator.</li>
+        <li><strong>Pisahkan server demo dari produksi.</strong> Buat database dan pengguna MySQL khusus demo. Arahkan direktori web ke <code>portal/public</code>, bukan akar proyek. Izinkan aplikasi menulis ke <code>storage</code> dan <code>bootstrap/cache</code>. Siapkan HTTPS sebelum membagikan URL.</li>
+        <li><strong>Isi konfigurasi di server.</strong> Setel <code>APP_ENV=staging</code>, <code>APP_DEBUG=false</code>, <code>APP_URL</code> sesuai alamat HTTPS, dan koneksi MySQL. Buat <code>APP_KEY</code> hanya pada setup pertama dan pertahankan untuk rilis berikutnya. Jangan menaruh rahasia di Git, PDF, atau catatan rilis.</li>
+        <li><strong>Pasang versi yang disepakati.</strong> Catat tag atau commit. Dari folder aplikasi, jalankan <code>composer install --no-dev --optimize-autoloader</code> dengan lockfile proyek. Jika memakai Vite dengan lockfile npm, jalankan <code>npm ci</code> dan <code>npm run build</code> pada mesin build, lalu sertakan hasil <code>public/build</code> saat mengunggah.</li>
+        <li><strong>Siapkan data tanpa menimpa isinya.</strong> Periksa nama database bersama Khaidir; buat dan periksa cadangan sebelum perubahan skema. Jalankan <code>php artisan migrate</code> di staging. Siapkan akun uji dan data [DEMO] pada setup awal saja. Jangan mengosongkan database saat memperbarui aplikasi.</li>
+        <li><strong>Cek hasil deploy lalu bagikan ke tim.</strong> Dari perangkat lain, buka Beranda, daftar Pengumuman, dan login lewat HTTPS; pastikan CSS termuat dan daftar bisa dibaca dari MySQL. Kirim URL, versi, dan waktu deploy ke tim untuk geladi bersama.</li>
+        <li><strong>Siapkan pemulihan.</strong> Catat versi terakhir yang berfungsi. Jika rilis gagal, hentikan demo dan periksa log. Kembalikan versi aplikasi sebelumnya hanya bila cocok dengan skema; bila tidak, rencanakan pemulihan data bersama Khaidir. Setelah pulih, ulangi cek deploy dan beri tahu tim.</li>
+      </ol>
+      <aside><strong>Serahkan:</strong> URL demo, versi, hasil cek awal, serta catatan deploy dan pemulihan tanpa kredensial. Rilis ke situs resmi merupakan keputusan terpisah, setelah persetujuan sekolah dan tanpa data contoh.</aside>
+    </main>
+    <footer><span>Syahlan menjaga agar versi yang diuji sama dengan versi demo.</span><span>5 / 8</span></footer>
+  </section>
+
+  <section class="page" id="yahya">
+    <header><span>SMA Negeri 9 Takalar</span><span>Lembar kerja anggota 3</span></header>
+    <main>
+      <p class="section">Seluruh frontend | Tampilan publik dan panel admin</p>
+      <h2>Muh Yahya</h2>
+      <p class="lead">Terjemahkan desain Arfan menjadi Blade untuk pengunjung dan operator. Khaidir menangani login, aturan akses, dan penyimpanan di server.</p>
+      <h3>Kerjakan berurutan</h3>
+      <ol class="steps">
+        <li><strong>Samakan desain dan kontrak.</strong> Ambil rancangan Arfan. Pisahkan layout publik/admin dan gunakan route bernama sesuai <code>portal/README.md</code>. Sepakati variabel view dengan Khaidir; jangan menaruh kueri database di Blade.</li>
+        <li><strong>Buat semua halaman publik.</strong> Beranda, Profil, Kontak, Penerimaan, serta daftar/detail Berita, Pengumuman, Agenda dan 404. Pertahankan Sorotan vertikal, galeri, grid berita terbaru 2 kolom laptop/1 kolom HP, dan foto Tentang sekolah.</li>
+        <li><strong>Tampilkan data backend dengan aman.</strong> Pakai koleksi/paginator dari controller, escape judul/isi, tampilkan tanggal WITA dan keadaan kosong. Draf tidak boleh terkirim ke publik; minta Khaidir menguji kueri dan 404. Labeli contoh [DEMO], jangan mengarang data sekolah.</li>
+        <li><strong>Buat login dan daftar admin.</strong> Siapkan login split, galat kredensial, logout lewat form, filter jenis/status, pagination, serta label Draf/Terbit. Khaidir menangani sesi dan perlindungan rute; frontend tidak boleh menyimulasikan login berhasil.</li>
+        <li><strong>Buat form tambah/edit dan status.</strong> Isi judul, jenis, teks, tanggal wajib/lokasi opsional Agenda. Sediakan Simpan draf, Terbitkan, Simpan perubahan, dan Tarik ke draf. Pakai <code>@csrf</code>, <code>@method</code>, galat per bidang, serta <code>old()</code> kecuali kata sandi. Edit tidak mengubah status otomatis.</li>
+        <li><strong>Konfirmasi hapus dan uji antarmuka.</strong> Sebut judul; Batal tidak mengirim form. Uji HP/laptop, keyboard, menu, animasi yang dapat dijeda, judul panjang, data kosong, dan validasi. Jalankan kedua skrip UI di <code>portal/tests</code>.</li>
+        <li><strong>Serahkan lewat GitHub lalu uji integrasi.</strong> Push <code>frontend/yahya</code> tanpa rahasia/vendor. Khaidir mengambil Blade untuk backend di branch sendiri. Setelah integrasi, ulangi draf-terbit-edit-tarik-hapus bersama tim, bukan hanya pratinjau fixture.</li>
+      </ol>
+      <aside><strong>Serahkan:</strong> Blade, aset lokal, uji UI, dan kontrak data. Pratinjau belum memakai MySQL; tombol perubahan memberi 501, bukan sukses palsu. Arfan meninjau tampilan; Khaidir menyambungkan backend sebelum Syahlan deploy.</aside>
+    </main>
+    <footer><span>Yang dinilai: tiap tindakan operator sesuai dengan keadaan data sesudahnya.</span><span>6 / 8</span></footer>
+  </section>
+
+  <section class="page" id="khaidir">
+    <header><span>SMA Negeri 9 Takalar</span><span>Lembar kerja anggota 4</span></header>
+    <main>
+      <p class="section">Backend dan database | Pemilik aturan publikasi</p>
+      <h2>Khaidir</h2>
+      <p class="lead">Jadikan MySQL sumber data untuk panel dan situs publik. Aturan akses, validasi, serta perubahan status diputuskan di server.</p>
+      <ol class="steps">
+        <li><strong>Siapkan fondasi yang bisa diulang.</strong> Ikuti halaman 2. Buat akun operator awal melalui setup/seeder lokal dengan kata sandi di-hash, bukan kredensial di repositori. Cukup satu peran admin, tanpa registrasi publik. Batasi data contoh berlabel <strong>[DEMO]</strong> untuk lingkungan lokal/demo.</li>
+        <li><strong>Buat migration di satu skema bersama.</strong> <code>users</code>: <code>id</code>, <code>name</code>, <code>email</code> unik, <code>password</code> hash, <code>created_at</code>, <code>updated_at</code>. <code>publications</code>: <code>id</code>, <code>author_id</code> merujuk <code>users.id</code>, <code>type</code>, <code>title</code>, <code>slug</code>, <code>body</code>, <code>status</code>, <code>published_at</code>, <code>event_date</code>, <code>location</code>, dan kedua timestamp. Buat indeks unik gabungan <code>(type, slug)</code>. Waktu terbit, tanggal kegiatan, dan lokasi boleh kosong di skema; tanggal tetap wajib pada validasi Agenda.</li>
+        <li><strong>Siapkan autentikasi dan rute.</strong> Gunakan autentikasi sesi Laravel serta middleware untuk semua halaman dan tindakan pengelolaan. Login boleh dibuka tamu. Lindungi form dengan CSRF, perbarui sesi saat login, dan akhiri sesi saat logout. Bagikan daftar rute final ke tim.</li>
+        <li><strong>Validasi dan simpan.</strong> Wajibkan judul, isi, dan jenis yang diizinkan; periksa status dan tanggal agenda di server. Ambil penulis dari akun login. Buat slug dari judul, beri akhiran jika bentrok pada jenis yang sama, lalu pertahankan slug saat edit. Saat gagal validasi, kembalikan galat dan isian yang aman ditampilkan.</li>
+        <li><strong>Terapkan transisi pada baris yang sama.</strong> Draf: waktu terbit kosong. Terbitkan atau buat langsung terbit: isi waktu terbit. Edit terbit: ubah isi/judul, jangan ubah waktu terbit. Tarik: kembalikan ke draf dan kosongkan waktunya. Hapus: keluarkan konten dari daftar admin maupun publik.</li>
+        <li><strong>Pisahkan kueri admin dari publik.</strong> Admin bisa memfilter semua jenis/status. Untuk publik, batasi ke <code>published</code> pada kueri Beranda, daftar, dan pencarian detail berdasarkan jenis serta slug; jika tidak cocok, kembalikan 404. Berita/Pengumuman: urut <code>published_at</code> terbaru. Agenda: <code>event_date</code> mulai hari ini di <code>Asia/Makassar</code>, urut terdekat.</li>
+        <li><strong>Siapkan verifikasi dan serah terima.</strong> Uji akses tamu, slug ganda, waktu terbit saat edit, detail draf 404, dan agenda tanpa tanggal. Uji setup pada database lokal kosong. Kirim petunjuk migration dan akun ke Syahlan; berikan contoh status dan pesan validasi ke Arfan untuk rancangan layar.</li>
+      </ol>
+      <aside><strong>Bukti untuk dosen:</strong> tunjukkan satu baris <code>publications</code> berisi <code>id</code>, <code>type</code>, <code>status</code>, dan <code>published_at</code> sebelum/sesudah terbit. Cocokkan ID sesudah Syahlan memulai ulang aplikasi demo; jangan jalankan seeder lagi.</aside>
+    </main>
+    <footer><span>Yang dinilai: persistensi, transisi status, dan perlindungan akses di server.</span><span>7 / 8</span></footer>
+  </section>
+
+  <section class="page" id="demo">
+    <header><span>SMA Negeri 9 Takalar</span><span>Uji penerimaan bersama</span></header>
+    <main>
+      <p class="section">Geladi dan demo untuk dosen pembimbing</p>
+      <h2>Satu pengumuman, dua jendela</h2>
+      <p class="lead">Syahlan membagikan URL dan versi demo. Yahya menjalankan panel operator, Arfan memperagakan alur pengunjung di jendela privat tanpa login, dan Khaidir mencocokkan data di MySQL.</p>
+      <p><strong>Data uji:</strong> judul <strong>[DEMO] Jadwal layanan perpustakaan</strong>; isi awal <em>Layanan dimulai pukul 09.00 WITA.</em> Gunakan satu baris yang sama sepanjang demo. Catat ID, slug, dan URL publiknya agar setiap langkah bisa diperiksa ulang.</p>
+      <table>
+        <thead><tr><th>Langkah dan pemilik</th><th>Syarat lulus yang dapat ditunjukkan</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Akses awal</strong><br>Syahlan + Arfan</td><td>Alamat HTTPS bisa dibuka dari perangkat lain. Beranda dan daftar terbuka tanpa login; panel meminta login. Khaidir memastikan perubahan oleh tamu ditolak dan data tetap.</td></tr>
+          <tr><td><strong>2. Simpan draf</strong><br>Yahya + Khaidir</td><td>Yahya login dan menyimpan draf. Admin melihatnya; MySQL berisi <code>announcement</code>, <code>draft</code>, waktu terbit kosong. Draf tidak muncul di Beranda/daftar; URL detail publik memberi 404.</td></tr>
+          <tr><td><strong>3. Terbitkan</strong><br>Yahya + Arfan + Khaidir</td><td>ID tetap, status menjadi <code>published</code>, waktu terbit terisi. Setelah muat ulang, judul muncul di daftar dan ringkasan Beranda; detail memperlihatkan pukul 09.00 tanpa login.</td></tr>
+          <tr><td><strong>4. Uji persistensi</strong><br>Syahlan + Khaidir</td><td>Syahlan memulai ulang aplikasi demo tanpa mengganti database. Khaidir membuka URL yang sama dan mencocokkan ID. Pengumuman tetap ada tanpa seeding ulang.</td></tr>
+          <tr><td><strong>5. Edit saat terbit</strong><br>Yahya + Arfan</td><td>Ubah isi menjadi <em>10.00 WITA</em> dan simpan. URL yang sama menampilkan waktu baru, dengan waktu terbit dan slug tetap. Tidak perlu menerbitkan ulang atau mengubah kode.</td></tr>
+          <tr><td><strong>6. Tarik ke draf</strong><br>Yahya + Khaidir</td><td>Masih terlihat di admin sebagai draf, waktu terbit kembali kosong. Sesudah muat ulang, hilang dari Beranda/daftar; URL detail lama memberi 404.</td></tr>
+          <tr><td><strong>7. Batal, lalu hapus</strong><br>Yahya + Arfan</td><td>Terbitkan kembali baris yang sama. Coba hapus lalu pilih <em>Batal</em>: data tetap terlihat. Ulangi dan konfirmasi <em>Hapus</em>: hilang dari admin, Beranda, dan daftar publik; URL detail memberi 404. Logout dan cek panel kembali meminta login.</td></tr>
+        </tbody>
+      </table>
+      <h3>Kapan tim boleh lanjut?</h3>
+      <p><strong>Tim</strong> mencatat hasil tiap langkah; Arfan mencatat perbedaan tampilan HP/laptop dari desain. Jika ada langkah gagal, pemilik bagian memperbaikinya, Syahlan memasang versi baru, lalu tim mengulangi langkah tersebut sebelum demo.</p>
+      <p>Untuk pemeriksaan MVP berikutnya, ulangi siklus publikasi pada Berita/Agenda, uji agenda tanpa tanggal dan urutan kegiatan, lalu periksa ringkasan Beranda, keadaan kosong, serta tiga halaman informasi statis.</p>
+    </main>
+    <footer><span>Simpan bukti demo tanpa kata sandi atau data pribadi siswa.</span><span>8 / 8</span></footer>
+  </section>
+</body>
+</html>

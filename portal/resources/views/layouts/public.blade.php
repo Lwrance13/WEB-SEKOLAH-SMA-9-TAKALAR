@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') | {{ config('site.name') }}</title>
+    <meta name="description" content="@yield('description', 'Informasi SMA Negeri 9 Takalar untuk siswa, orang tua, calon murid, dan masyarakat.')">
+    @if($frontendPreview ?? false)
+        <meta name="robots" content="noindex, nofollow">
+    @endif
+    <link rel="preload" href="{{ asset('admin/font/PlusJakartaSans-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('site/site.css') }}">
+    <script defer src="{{ asset('admin/lucide.min.js') }}"></script>
+    <script defer src="{{ asset('site/site.js') }}"></script>
+</head>
+<body>
+    <a class="skip" href="#konten">Langsung ke isi</a>
+    <div class="utility"><div class="wrap utility-inner">
+        <span><x-admin.icon name="map-pin" />{{ config('site.region') }}</span>
+        @if($frontendPreview ?? false)
+            <span class="demo-note">Pratinjau Blade dengan data demo</span>
+        @elseif(config('site.demo'))
+            <span class="demo-note">Data demo</span>
+        @endif
+    </div></div>
+    <header class="mast"><div class="wrap mast-inner">
+        @include('public.partials.brand')
+        <button class="menu-toggle" type="button" aria-controls="navigasi" aria-expanded="true" aria-label="Tutup menu" data-site-menu hidden><x-admin.icon name="menu" /></button>
+        <nav id="navigasi" class="site-nav" aria-label="Navigasi utama">
+            @foreach(['home' => 'Beranda', 'profil' => 'Profil', 'berita' => 'Berita', 'pengumuman' => 'Pengumuman', 'agenda' => 'Agenda', 'kontak' => 'Kontak'] as $name => $label)
+                <a href="{{ route('public.'.$name) }}" @if(request()->routeIs('public.'.$name, 'public.'.$name.'.*')) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+            <a class="nav-cta" href="{{ route('public.penerimaan') }}" @if(request()->routeIs('public.penerimaan')) aria-current="page" @endif>Penerimaan siswa</a>
+        </nav>
+    </div></header>
+    <main id="konten" tabindex="-1">@yield('content')</main>
+    <footer class="site-foot"><div class="wrap foot-grid">
+        <div class="foot-brand">@include('public.partials.brand')<p>Informasi sekolah untuk siswa, orang tua, calon murid, dan masyarakat.</p></div>
+        <nav aria-label="Jelajahi"><h2>Jelajahi</h2><a href="{{ route('public.profil') }}">Profil sekolah</a><a href="{{ route('public.berita') }}">Berita</a><a href="{{ route('public.pengumuman') }}">Pengumuman</a><a href="{{ route('public.agenda') }}">Agenda</a></nav>
+        <nav aria-label="Layanan"><h2>Layanan</h2><a href="{{ route('public.penerimaan') }}">Penerimaan siswa baru</a><a href="{{ route('public.kontak') }}">Kontak sekolah</a><a href="{{ route('admin.login') }}">Masuk operator</a></nav>
+        <div><h2>Alamat</h2><p>{{ config('site.address') ?? config('site.region') }}</p>@unless(config('site.address'))<p class="foot-note">Alamat lengkap menunggu konfirmasi sekolah.</p>@endunless</div>
+    </div><div class="wrap foot-base"><span>&copy; {{ now('Asia/Makassar')->year }} {{ config('site.name') }}</span>
+        @if($frontendPreview ?? false)<span>Pratinjau frontend. Belum terhubung ke MySQL.</span>@endif
+    </div></footer>
+</body>
+</html>
