@@ -22,9 +22,12 @@ php -S 127.0.0.1:8793 -t public tools\preview.php
 
 - Situs publik: http://127.0.0.1:8793/
 - Panel admin: http://127.0.0.1:8793/admin/login
+- Portal guru/absensi: http://127.0.0.1:8793/guru/login — pilih **Buka demo guru** pada bilah kuning.
 - Keluar dari server pratinjau: `Ctrl+C`.
 
 **Tidak perlu akun atau MySQL untuk melihat pratinjau.** Gunakan tautan di bilah kuning panel untuk berpindah layar. Tombol login/simpan/terbit/tarik/hapus/logout merespons HTTP 501 karena backend belum tersambung; tidak ada penyimpanan palsu. Jangan deploy server pratinjau.
+
+Perluasan absensi menampilkan jadwal per mata pelajaran, kelas/siswa fiktif, Hadir/Izin/Sakit/Alpa, koreksi, rekap harian/bulanan dan pratinjau pesan wali. Ekspor resmi serta pengiriman notifikasi belum aktif (HTTP 501). Jangan memasukkan data siswa asli. Modul ini milik frontend Yahya; backend dan hak akses menjadi pekerjaan Khaidir. Panduan PDF tetap berfokus pada demo publikasi awal; kontrak perluasan ada di [PRD bagian 9](PRD.md#9-perluasan-portal-guru-dan-absensi-siswa) dan [README portal](portal/README.md#kontrak-portal-guru-dan-absensi).
 
 ## Melanjutkan pekerjaan Khaidir
 

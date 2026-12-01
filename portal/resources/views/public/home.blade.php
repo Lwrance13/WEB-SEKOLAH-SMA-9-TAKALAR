@@ -13,6 +13,7 @@
         <a href="{{ route('public.'.$route) }}"><span class="icon-box"><x-admin.icon :name="$icon" /></span><span><b>{{ $label }}</b><small>{{ $note }}</small></span></a>
     @endforeach
 </nav>
+@include('public.partials.about', ['placement' => 'about--desktop'])
 @include('public.partials.highlights')
 <section class="wrap stats" aria-labelledby="judul-data">
     <div class="section-head"><div><h2 id="judul-data">Data sekolah</h2><p class="section-note">Siswa, guru, dan tenaga kependidikan. <x-public.demo /></p></div><a class="text-link" href="{{ route('public.profil') }}">Profil sekolah<x-admin.icon name="arrow-right" /></a></div>
@@ -56,11 +57,6 @@
         @forelse($agendaTerdekat as $item) @include('public.partials.event') @empty <x-public.empty type="event" /> @endforelse
     </section>
 </div>
-<section class="wrap about">
-    <img class="about-photo" src="{{ asset('site/images/gerbang-depan.jpg') }}" width="1280" height="960" loading="lazy" alt="Gerbang depan UPT SMAN 9 Takalar beratap biru dengan pagar biru putih di bawah langit cerah.">
-    <div><h2>Tentang sekolah</h2><p>SMA Negeri 9 Takalar adalah sekolah menengah atas negeri di Kabupaten Takalar, Sulawesi Selatan. Selain belajar di kelas, siswa aktif dalam upacara, kepramukaan, dan pasukan pengibar bendera.</p>
-        <dl class="facts"><div><dt>Jenjang</dt><dd>SMA</dd></div><div><dt>Status</dt><dd>Negeri</dd></div><div><dt>Lokasi</dt><dd>Takalar</dd></div></dl><a class="text-link" href="{{ route('public.profil') }}">Baca profil sekolah<x-admin.icon name="arrow-right" /></a>
-    </div>
-</section>
+@include('public.partials.about', ['placement' => 'about--mobile'])
 <section class="admission"><div class="wrap admission-inner"><div><h2>Penerimaan Siswa Baru</h2><p>Jadwal, persyaratan, dan alur pendaftaran diumumkan setelah ditetapkan sekolah.</p></div><a class="btn btn-gold" href="{{ route('public.penerimaan') }}">Informasi penerimaan<x-admin.icon name="arrow-right" /></a></div></section>
 @endsection

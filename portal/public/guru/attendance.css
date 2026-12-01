@@ -1,0 +1,64 @@
+.attendance-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.attendance-summary>div{padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.attendance-summary span{font-size:14px;color:var(--muted)}
+.attendance-summary b{display:block;color:var(--navy);font-size:30px}
+.meeting-list,.notification-list{display:grid;gap:16px}
+.meeting{display:grid;grid-template-columns:155px minmax(0,1fr) auto;gap:20px;align-items:center}
+.meeting-time{display:grid;border-left:3px solid var(--blue);padding-left:12px}
+.meeting-time span{font-size:13px;color:var(--muted)}
+.meeting h2{margin-bottom:8px}
+.class-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.student-list{padding-left:24px;margin-block:20px}
+.student-list li{padding:8px 0;border-bottom:1px solid var(--line)}
+.attendance-note{padding:16px 20px;margin-bottom:22px;border-left:3px solid var(--blue);background:var(--sky);font-size:15px}
+.attendance-toolbar,.attendance-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-block:18px}
+.attendance-toolbar p{font-size:14px;color:var(--muted)}
+.attendance-roster{display:grid;gap:16px}
+.student-attendance{margin:0;padding-top:12px}
+.student-attendance legend{font-weight:800;color:var(--navy);padding:0 6px}
+.attendance-fields{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px}
+.attendance-fields .field{margin:0}
+.attendance-submit,.attendance-history{margin-top:24px}
+.attendance-submit textarea{min-height:100px}
+.attendance-history ul{padding-left:20px;font-size:14px}
+.attendance-history p{color:var(--muted)}
+.report-heading h2{font-size:21px}
+.report-heading p{color:var(--muted);margin-top:8px}
+.report-scroll{max-width:100%;overflow-x:auto;margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.attendance-table{min-width:650px}
+.attendance-table caption{text-align:left;padding:14px;font-weight:700;color:var(--navy)}
+.attendance-table tbody th{border-top:1px solid var(--line);color:var(--navy);min-width:190px}
+.attendance-table small{display:block;color:var(--muted);font-weight:400}
+.attendance-table td{font-variant-numeric:tabular-nums}
+.notification-list blockquote{margin:18px 0;padding:16px;background:var(--bg);border-left:3px solid var(--line);font-size:15px}
+.check-line{display:flex;align-items:flex-start;gap:10px;margin-block:18px;max-width:650px}
+.check-line input{width:20px;min-width:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+.report-filters .field{flex:1 1 170px;min-width:0}
+.schedule-form{max-width:900px}
+.schedule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.schedule-grid .field{min-width:0}
+.schedule-form>.hint{margin:0 0 22px}
+.schedule-dates{margin-top:20px}
+@media(max-width:1180px){.meeting{grid-template-columns:1fr}.meeting>.btn{justify-self:start}}
+@media(max-width:600px){
+    .attendance-summary{gap:8px}
+    .attendance-summary>div{padding:12px 8px}
+    .attendance-summary span{font-size:12px}
+    .attendance-summary b{font-size:24px}
+    .attendance-fields,.class-grid,.schedule-grid{grid-template-columns:1fr}
+    .attendance-actions .btn{width:100%}
+    .attendance-toolbar .btn{white-space:normal}
+}
+@media print{
+    .sidebar,.skip,.filters,.export-actions,script{display:none!important}
+    body{background:#fff;font-size:11pt}
+    .admin{display:block;min-height:0}
+    .admin-main{padding:0}
+    .report-scroll{overflow:visible;border:0}
+    .attendance-table{min-width:0}
+    .attendance-table th,.attendance-table td{padding:8px 4px;font-size:10pt}
+    .attendance-table tbody th{min-width:0}
+    .preview-banner nav{display:none}
+    .preview-banner{color:#000;background:#fff;border:1px solid #000}
+    tr{break-inside:avoid}
+}

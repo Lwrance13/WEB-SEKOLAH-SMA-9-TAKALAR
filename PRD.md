@@ -46,7 +46,7 @@ Untuk MVP, teks Profil, Kontak, dan Penerimaan Siswa Baru bisa disimpan sebagai 
 
 ### Tahap berikutnya
 
-Direktori guru, galeri, prestasi, pencarian, unggah media lewat admin, dan manajemen pengguna bisa ditambahkan setelah MVP. Formulir pendaftaran siswa, portal siswa atau guru, absensi, nilai, pembayaran, dan e-learning berada di luar lingkup versi pertama.
+Direktori guru, galeri, prestasi, pencarian, unggah media lewat admin, dan manajemen pengguna bisa ditambahkan setelah MVP. Formulir pendaftaran siswa, portal siswa, nilai, pembayaran, dan e-learning berada di luar lingkup versi pertama. Portal guru dan absensi siswa adalah perluasan terpisah pada bagian 9; target demo Pengumuman tetap berlaku.
 
 ## 4. Spesifikasi database
 
@@ -102,3 +102,22 @@ Alur kerja tim memakai satu repositori GitHub. Setiap anggota mengerjakan branch
 3. Selesaikan alur **Pengumuman** dari form admin, penyimpanan database, hingga daftar dan detail publik. Uji alurnya sesuai kriteria penerimaan.
 4. Pakai pola yang sama untuk Berita dan Agenda. Sambungkan ringkasan publikasi ke Beranda.
 5. Lengkapi halaman Profil, Kontak, dan Penerimaan Siswa Baru. Tandai informasi yang masih menunggu data sekolah.
+
+## 9. Perluasan: portal guru dan absensi siswa
+
+Disepakati sebagai **frontend demo dahulu oleh Muh Yahya**. Khaidir mengerjakan backend, autentikasi dan MySQL berikutnya; Arfan meninjau UI/UX dan Syahlan melakukan deploy setelah integrasi teruji. Perluasan ini tidak menjadikan pratinjau frontend sebagai aplikasi absensi produksi.
+
+- Setiap guru memakai akun sendiri yang disiapkan operator, tanpa registrasi publik.
+- Guru/operator mencatat siswa secara manual **per pertemuan mata pelajaran/jam mengajar**, bukan satu status per hari.
+- Guru dapat menambah jadwal sendiri untuk kelas yang sudah ditugaskan: memilih mapel dari daftar operator, jam mulai/selesai WITA dan label jam pelajaran. Pilihan jadwal sekali (tanggal tertentu) atau mingguan (hari, tanggal mulai dan akhir). Setelah valid tersimpan di backend, jadwal langsung aktif tanpa persetujuan operator. Guru tidak membuat master mapel/penugasan baru. Backend wajib menolak bentrok waktu guru/kelas dan rentang mingguan yang tidak memiliki hari terpilih.
+- Tampilkan jadwal, kelas yang diampu, dan daftar siswa. Status: Hadir, Izin, Sakit, Alpa; kosong tetap **belum dicatat**, tidak otomatis alpa.
+- Setiap siswa wajib memiliki satu status sebelum penyimpanan satu pertemuan. Catatan opsional, alasan wajib untuk koreksi catatan yang sudah tersimpan. Perubahan diaudit.
+- Rekap harian dan bulanan memakai zona `Asia/Makassar`; hitungan adalah siswa-pertemuan, bukan hari. Kelas/jadwal belum tercatat dan pertemuan mendatang tidak dianggap alpa.
+- Sediakan tindakan ekspor Excel/PDF serta pratinjau cetak. File resmi harus dihasilkan dari kueri berizin, bukan data sembarang dari browser.
+- Sediakan pratinjau dan konfirmasi notifikasi orang tua. Kanal pengiriman, persetujuan wali, retensi data, aturan koreksi dan waktu pengiriman harus disepakati sekolah sebelum layanan diaktifkan. Jangan otomatis mengirim saat absensi disimpan.
+- Data contoh wajib fiktif, tanpa nama/kontak siswa atau wali asli. Data absensi, rekap, riwayat, dan ekspor tidak boleh tersedia di situs publik.
+- Pada produksi, guru hanya dapat membaca/mengubah pertemuan yang menjadi penugasannya; operator memerlukan izin absensi tersendiri. Akun guru tidak boleh mendapat hak pengelolaan publikasi hanya karena sudah login.
+
+**Batas demo frontend:** form login, simpan/koreksi, logout, dan kirim pesan mengembalikan HTTP 501. Tombol ekspor resmi juga memberi 501, bukan file palsu. Perubahan isian tidak dipersistenkan. Alat preview tidak boleh dideploy atau dipakai memasukkan data nyata.
+
+**Uji integrasi Khaidir:** hak akses lintas guru/kelas dan tamu ditolak; absensi unik per siswa/pertemuan; simpan atomik; koreksi memiliki alasan dan jejak perubahan; konflik dua penyunting tidak menimpa data diam-diam; rekap cocok dengan database dan tetap setelah restart; ekspor mengikuti filter/izin; notifikasi hanya ke wali terverifikasi, tidak ganda, status gagal/terkirim berasal dari layanan nyata. Kontrak frontend tersedia di `portal/README.md`.

@@ -3,11 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>@view-transition { navigation: auto; }</style>
+    <noscript><style>@view-transition { navigation: none; }</style></noscript>
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title') | Panel operator SMA Negeri 9 Takalar</title>
     <link rel="stylesheet" href="{{ asset('admin/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('site/parallax.css') }}">
     <script defer src="{{ asset('admin/lucide.min.js') }}"></script>
     <script defer src="{{ asset('admin/admin.js') }}"></script>
+    <script defer src="{{ asset('site/parallax.js') }}"></script>
 </head>
 <body>
     <a class="skip" href="#konten">Langsung ke isi</a>
