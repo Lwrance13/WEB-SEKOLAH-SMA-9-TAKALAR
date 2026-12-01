@@ -1,0 +1,37 @@
+@php($currentType = $selectedType ?? ($item->type ?? ''))
+<aside class="sidebar">
+    <div class="side-top">
+        <a class="side-brand" href="{{ route('admin.publikasi.index') }}">
+            <img src="{{ asset('admin/images/logo.png') }}" width="52" height="33" alt="">
+            <span><b>Panel operator</b><small>SMA Negeri 9 Takalar</small></span>
+        </a>
+        <button class="menu-toggle" type="button" data-menu-toggle aria-controls="menu-panel" aria-expanded="true" aria-label="Tutup menu" hidden>
+            <x-admin.icon name="menu" />
+        </button>
+    </div>
+    <div class="side-body" id="menu-panel">
+        <nav class="side-nav" aria-label="Menu panel">
+            <a href="{{ route('admin.publikasi.index') }}" @if($currentType === '') aria-current="page" @endif>
+                <x-admin.icon name="layout-list" />Semua konten
+            </a>
+            @foreach(config('admin.types') as $type => $meta)
+                <a href="{{ route('admin.publikasi.index', ['type' => $type]) }}" @if($currentType === $type) aria-current="page" @endif>
+                    <x-admin.icon :name="$meta['icon']" />{{ $meta['label'] }}
+                </a>
+            @endforeach
+            <a class="side-add" href="{{ route('admin.publikasi.create', ['type' => $currentType ?: 'announcement']) }}">
+                <x-admin.icon name="plus" />Tambah konten
+            </a>
+        </nav>
+        <div class="side-foot">
+            <div class="user"><span class="avatar" aria-hidden="true"><x-admin.icon name="user-round" /></span>
+                <span><b>{{ $operator->name }}</b><small>{{ $operator->email }}</small></span>
+            </div>
+            <a class="side-link" href="{{ url('/') }}"><x-admin.icon name="external-link" />Lihat situs publik</a>
+            <form method="POST" action="{{ route('admin.logout') }}">
+                @csrf
+                <button class="side-link" type="submit"><x-admin.icon name="log-out" />Keluar</button>
+            </form>
+        </div>
+    </div>
+</aside>

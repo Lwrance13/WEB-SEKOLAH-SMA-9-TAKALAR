@@ -1,0 +1,21 @@
+# Dependensi, konfigurasi lokal, dan keluaran pengujian
+**/vendor/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+**/.phpunit.cache/
+**/.phpunit.result.cache
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Aset mentah dan ekspor; versi web yang dipakai ada di portal/public
+/assets/
+/desain/
+/download.jfif
+/*.zip
