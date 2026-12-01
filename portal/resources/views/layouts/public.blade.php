@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>@view-transition { navigation: auto; }</style>
+    <noscript><style>@view-transition { navigation: none; }</style></noscript>
     <title>@yield('title') | {{ config('site.name') }}</title>
     <meta name="description" content="@yield('description', 'Informasi SMA Negeri 9 Takalar untuk siswa, orang tua, calon murid, dan masyarakat.')">
     @if($frontendPreview ?? false)
@@ -10,8 +12,10 @@
     @endif
     <link rel="preload" href="{{ asset('admin/font/PlusJakartaSans-normal-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('site/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('site/parallax.css') }}">
     <script defer src="{{ asset('admin/lucide.min.js') }}"></script>
     <script defer src="{{ asset('site/site.js') }}"></script>
+    <script defer src="{{ asset('site/parallax.js') }}"></script>
 </head>
 <body>
     <a class="skip" href="#konten">Langsung ke isi</a>
@@ -37,7 +41,7 @@
     <footer class="site-foot"><div class="wrap foot-grid">
         <div class="foot-brand">@include('public.partials.brand')<p>Informasi sekolah untuk siswa, orang tua, calon murid, dan masyarakat.</p></div>
         <nav aria-label="Jelajahi"><h2>Jelajahi</h2><a href="{{ route('public.profil') }}">Profil sekolah</a><a href="{{ route('public.berita') }}">Berita</a><a href="{{ route('public.pengumuman') }}">Pengumuman</a><a href="{{ route('public.agenda') }}">Agenda</a></nav>
-        <nav aria-label="Layanan"><h2>Layanan</h2><a href="{{ route('public.penerimaan') }}">Penerimaan siswa baru</a><a href="{{ route('public.kontak') }}">Kontak sekolah</a><a href="{{ route('admin.login') }}">Masuk operator</a></nav>
+        <nav aria-label="Layanan"><h2>Layanan</h2><a href="{{ route('public.penerimaan') }}">Penerimaan siswa baru</a><a href="{{ route('public.kontak') }}">Kontak sekolah</a><a href="{{ route('admin.login') }}">Masuk operator</a><a href="{{ route('teacher.login') }}">Masuk guru</a></nav>
         <div><h2>Alamat</h2><p>{{ config('site.address') ?? config('site.region') }}</p>@unless(config('site.address'))<p class="foot-note">Alamat lengkap menunggu konfirmasi sekolah.</p>@endunless</div>
     </div><div class="wrap foot-base"><span>&copy; {{ now('Asia/Makassar')->year }} {{ config('site.name') }}</span>
         @if($frontendPreview ?? false)<span>Pratinjau frontend. Belum terhubung ke MySQL.</span>@endif

@@ -1,0 +1,59 @@
+/* Only decorative layers move; text, controls and focus outlines keep their positions. */
+.parallax-photo{overflow:hidden}
+.parallax-on .parallax-photo>.parallax-image{
+    transform:translate3d(0,var(--parallax-y,0px),0) scale(var(--parallax-scale,1));
+}
+.parallax-surface{position:relative;isolation:isolate}
+.parallax-on .parallax-surface::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    border-radius:inherit;
+    background-image:radial-gradient(ellipse at 75% 35%,rgba(143,208,255,.16),transparent 65%);
+    background-size:100% 700px;
+    background-repeat:repeat-y;
+    background-position:center calc(50% + var(--parallax-y,0px));
+}
+@media(prefers-reduced-motion:reduce){
+    .parallax-on .parallax-photo>.parallax-image{transform:none}
+    .parallax-on .parallax-surface::before{display:none}
+}
+@media print{
+    .parallax-on .parallax-photo>.parallax-image{transform:none}
+    .parallax-on .parallax-surface::before{display:none}
+}
+
+@keyframes text-mask-in{
+    from{clip-path:inset(0 100% 0 0)}
+    to{clip-path:inset(0 0 0 0)}
+}
+@keyframes page-enter{
+    from{opacity:.82}
+    to{opacity:1}
+}
+@keyframes page-leave{
+    to{opacity:0}
+}
+::view-transition{pointer-events:none}
+@media screen and (prefers-reduced-motion:no-preference){
+    .text-mask-in{animation:text-mask-in 1.2s cubic-bezier(.45,0,.2,1) both}
+    .text-mask-in:focus-within{animation:none}
+    /* Progressive enhancement: ordinary links and form submissions remain native. */
+    ::view-transition-old(root){animation:page-leave .6s cubic-bezier(.4,0,.2,1) both}
+    ::view-transition-new(root){animation:page-enter .7s cubic-bezier(.4,0,.2,1) both}
+    ::view-transition-group(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+    html:active-view-transition .text-mask-in{animation:none}
+    @supports not (view-transition-name:root){
+        main{animation:page-enter .7s cubic-bezier(.4,0,.2,1)}
+    }
+}
+@media(prefers-reduced-motion:reduce){
+    .text-mask-in{animation:none;clip-path:none}
+    ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+@media print{
+    .text-mask-in{animation:none;clip-path:none}
+    ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}

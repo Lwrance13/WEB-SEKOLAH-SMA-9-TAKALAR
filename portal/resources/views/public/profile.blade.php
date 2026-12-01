@@ -5,9 +5,11 @@
 <div class="wrap info-grid">
     <div class="info-main">
         <img class="wide-photo" src="{{ asset('site/images/gerbang-depan.jpg') }}" alt="Gerbang depan SMA Negeri 9 Takalar." width="1280" height="960">
-        @foreach(['history' => 'Sejarah singkat', 'vision' => 'Visi dan misi', 'principal' => 'Kepala sekolah'] as $key => $title)
+        @foreach(['history' => 'Sejarah singkat', 'vision' => 'Visi', 'missions' => 'Misi', 'principal' => 'Kepala sekolah'] as $key => $title)
             <section><h2>{{ $title }}</h2>
-                @if(config('site.'.$key))<p class="plain-text">{{ config('site.'.$key) }}</p>
+                @if($key === 'missions' && config('site.missions'))
+                    <ol class="mission-list">@foreach(config('site.missions') as $mission)<li>{{ $mission }}</li>@endforeach</ol>
+                @elseif(config('site.'.$key))<p class="plain-text">{{ config('site.'.$key) }}</p>
                 @else<x-public.pending>{{ $title }} menunggu konfirmasi dari pihak sekolah.</x-public.pending>@endif
             </section>
         @endforeach

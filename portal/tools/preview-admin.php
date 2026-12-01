@@ -18,7 +18,7 @@ $root = dirname(__DIR__);
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $public = realpath($root.'/public');
 $file = realpath($public.rawurldecode($path));
-if ((str_starts_with($path, '/admin/') || str_starts_with($path, '/site/')) && $file && str_starts_with($file, $public.DIRECTORY_SEPARATOR) && is_file($file)) {
+if ((str_starts_with($path, '/admin/') || str_starts_with($path, '/site/') || str_starts_with($path, '/guru/')) && $file && str_starts_with($file, $public.DIRECTORY_SEPARATOR) && is_file($file)) {
     $mime = ['css' => 'text/css', 'js' => 'text/javascript', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'woff2' => 'font/woff2'];
     $extension = pathinfo($file, PATHINFO_EXTENSION);
     if (isset($mime[$extension])) {
@@ -114,6 +114,7 @@ $app = Application::configure(basePath: $root)
         Route::patch('/admin/publikasi/{id}/terbitkan', $unavailable)->whereNumber('id')->name('admin.publikasi.publish');
         Route::patch('/admin/publikasi/{id}/tarik', $unavailable)->whereNumber('id')->name('admin.publikasi.unpublish');
         require __DIR__.'/public-routes.php';
+        require __DIR__.'/teacher-routes.php';
     })
     ->withExceptions()
     ->create();

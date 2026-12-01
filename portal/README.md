@@ -8,10 +8,14 @@ Sudah tersedia: Beranda, Profil, Kontak, Penerimaan Siswa Baru, daftar/detail Be
 
 Panel admin mencakup login split, menu HP, daftar konten, filter jenis/status, pagination, form tambah/edit, pesan validasi/sukses/gagal, tombol terbit/tarik, konfirmasi hapus, dan form logout. Aset sekolah, font, dan ikon tersedia lokal tanpa CDN atau build npm.
 
+Pada lebar PC (>900 px), banner memakai foto sekolah penuh dengan teks di tengah; Tentang sekolah berada tepat setelah kotak akses cepat. Pada layar <=900 px, posisi Tentang sekolah tetap setelah Pengumuman/Agenda dan banner tetap memakai desain sebelumnya. Partial Tentang sekolah dipakai di dua posisi dengan hanya satu terlihat/dapat difokuskan sesuai media query, termasuk tanpa JavaScript.
+
+Visi dan delapan misi pada Profil ditranskripsi dari foto papan sekolah yang diberikan tim (`WhatsApp Image 2026-11-28 at 02.41.56.jpeg`), disimpan pada `site.vision` (teks) dan `site.missions` (daftar teks). Informasi lain yang belum diterima tetap menunggu konfirmasi.
+
 **Ini paket frontend, bukan aplikasi Laravel lengkap.** Belum ada `artisan`, entry point produksi, controller, model, migration, login sungguhan, atau database. Pratinjau merender Blade asli memakai Laravel yang sudah tercantum di Composer, tetapi memakai fixture baca-saja. Tidak menggunakan `sessionStorage` untuk meniru penyimpanan.
 
 - **Arfan (UI/UX):** tinjau konsistensi layar HP/laptop dengan desain.
-- **Yahya (seluruh frontend):** miliki view publik/admin, layout/component, aset `public/site` dan `public/admin`, serta uji antarmuka.
+- **Yahya (seluruh frontend):** miliki view publik/admin/guru, layout/component, aset `public/site`, `public/admin`, `public/guru`, serta uji antarmuka.
 - **Khaidir (backend/database):** integrasikan Blade ke aplikasi Laravel, lengkapi kontrak di bawah, autentikasi, CSRF, validasi, dan MySQL.
 - **Syahlan (deployment):** pasang aplikasi lengkap setelah integrasi; jangan menerbitkan server atau fixture pratinjau.
 
@@ -28,7 +32,9 @@ php -S 127.0.0.1:8793 -t public tools\preview.php
 
 Buka **http://127.0.0.1:8793/** untuk situs publik atau **http://127.0.0.1:8793/admin/login** untuk panel. Biarkan terminal terbuka; tekan `Ctrl+C` untuk berhenti. Tidak ada akun login pratinjau. Gunakan tautan **Daftar konten** di bilah kuning untuk membuka layar operator. Perintah lama dengan `tools\preview-admin.php` tetap bekerja.
 
-Bilah kuning menyediakan contoh login salah, validasi agenda, daftar kosong, pesan sukses, dan pesan gagal. **Semua POST/PATCH/DELETE menjawab HTTP 501 “Backend belum tersambung”**, bukan sukses. Pesan sukses hanya contoh yang diberi label, bukan bukti data tersimpan. Semua GET admin sengaja terbuka untuk tinjauan lokal.
+Bilah kuning menyediakan contoh login salah, validasi agenda, daftar kosong, pesan sukses, dan pesan gagal. **Semua POST/PUT/PATCH/DELETE menjawab HTTP 501 “Backend belum tersambung”**, bukan sukses. Pesan sukses hanya contoh yang diberi label, bukan bukti data tersimpan. Semua GET admin/guru sengaja terbuka untuk tinjauan lokal.
+
+Portal guru: **http://127.0.0.1:8793/guru/login** atau tautan **Masuk guru** di footer publik. Pilih **Buka demo guru** tanpa akun. Coba tanggal kemarin pada Jadwal untuk melihat dua pertemuan kelas X-1 yang sudah dicatat. Form baru: `/guru/pertemuan/1/absensi`; koreksi: `/guru/pertemuan/2/absensi`. `?scenario=validation` pada form menunjukkan contoh galat/old input; `?scenario=login-error` pada login dan `?scenario=empty` pada daftar/rekap/notifikasi menampilkan keadaan terkait. Fixture selalu fiktif dan direset setiap permintaan.
 
 Renderer hanya melayani loopback, tidak membaca `.env` proyek, dan menyimpan cache Blade di direktori sementara sistem `sman9-admin-preview-*`. Jangan menyalin `tools/preview.php`, `tools/preview-admin.php`, `tools/public-routes.php`, fixture, atau view `preview-*` sebagai implementasi backend. Tambahkan `?scenario=empty` atau `?scenario=one` pada Beranda/daftar publik untuk menguji data kosong atau tunggal.
 
@@ -36,11 +42,11 @@ Renderer hanya melayani loopback, tidak membaca `.env` proyek, dan menyimpan cac
 
 ### Berkas yang diintegrasikan
 
-1. Pertahankan `config/admin.php`, `config/site.php`, seluruh `resources/views`, `public/admin`, dan `public/site` ketika melengkapi kerangka Laravel di folder ini. Jangan menimpa file anggota lain tanpa menyamakan perubahan.
+1. Pertahankan `config/admin.php`, `config/site.php`, `config/attendance.php`, seluruh `resources/views`, `public/admin`, `public/site`, dan `public/guru` ketika melengkapi kerangka Laravel di folder ini. Jangan menimpa file anggota lain tanpa menyamakan perubahan.
 2. `config/admin.php` menyimpan label jenis, ikon, dan jalur publik. Navbar publik mengarah ke `/`; detail memakai `/pengumuman/{slug}`, `/berita/{slug}`, atau `/agenda/{slug}`.
-3. Middleware `web` harus aktif: sesi, CSRF, old input, dan validation error bag. Semua rute pengelolaan dan logout memakai `auth`; login memakai `guest` serta pembatasan percobaan masuk. Arahkan tamu ke route `admin.login`.
+3. Middleware `web` harus aktif: sesi, CSRF, old input, dan validation error bag. Semua rute pengelolaan dan logout memakai `auth`; pengelolaan publikasi juga wajib izin operator, bukan sekadar login (akun guru tidak boleh masuk admin). Login memakai `guest` serta pembatasan percobaan masuk. Arahkan tamu panel publikasi ke route `admin.login`.
 4. Controller harus mengirim `$operator = $request->user()` pada seluruh halaman selain login. Jangan mengirim akun contoh dari fixture.
-5. Jangan mengaktifkan `$adminPreview` atau `$frontendPreview` di aplikasi utama. Controller nyata tidak mengambil data dari `tools/fixtures`. `SITE_DEMO=true` hanya untuk lingkungan lokal/demo; di produksi gunakan data terkonfirmasi dan `SITE_DEMO=false`.
+5. Jangan mengaktifkan `$adminPreview`, `$teacherPreview` atau `$frontendPreview` di aplikasi utama. Controller nyata tidak mengambil data dari `tools/fixtures` atau route dalam `tools`. `SITE_DEMO=true` hanya untuk lingkungan lokal/demo; di produksi gunakan data terkonfirmasi dan `SITE_DEMO=false`.
 
 ### Kontrak situs publik
 
@@ -68,6 +74,12 @@ Properti publikasi sama dengan kontrak admin. `body` berupa teks biasa yang di-e
 `config/site.php` menampung informasi statis sekolah, angka data sekolah, jadwal/tautan PPDB, serta galeri aset yang telah disetujui. Data belum resmi bernilai null dan tampil “Menunggu konfirmasi/data”, bukan angka rekaan. Hanya isi `map_url` dan `admission_url` dengan HTTPS resmi yang telah diverifikasi. Galeri statis tidak diklaim berasal dari publikasi MySQL.
 
 Sorotan otomatis punya tombol Jeda/Lanjutkan, berhenti saat diarahkan kursor, dan menjadi galeri yang dapat digulir manual saat fokus, JavaScript mati, atau perangkat meminta pengurangan animasi. Menu publik serta semua tautan/list/detail tetap bekerja tanpa JavaScript.
+
+Parallax bersama di `public/site/parallax.css` dan `parallax.js` dimuat oleh layout publik, admin, dan guru (termasuk login). Foto banner/login bergerak saat halaman digulir; halaman lain memakai lapisan latar dekoratif pada judul/footer/sidebar/area panel. Teks, form, tombol dan tabel tidak ditransformasi. Gerak dibatasi 24 px pada laptop dan 10 px pada layar <=900 px, dengan foto diperbesar secukupnya agar tepi kosong tidak muncul. Efek tidak berjalan terus-menerus: pembaruan lewat `requestAnimationFrame` hanya saat scroll/resize/perubahan ukuran; nonaktif ketika tab tersembunyi, cetak, atau `prefers-reduced-motion: reduce`. Tanpa JavaScript, desain statis tetap utuh. Jangan menghapus aset bersama ini ketika hanya mengintegrasikan portal admin/guru.
+
+Judul dan label sambutan mendapat masking teks satu kali ketika masuk viewport (1.200 ms, easing lembut di awal/akhir), tanpa memecah teks menjadi huruf atau mengubah struktur pembaca layar. Judul yang berisi tautan, pesan galat, dan dialog tidak dimasking. Teks tidak disembunyikan sambil menunggu JavaScript/observer. Transisi antarhalaman memakai cross-document View Transitions bawaan browser untuk navigasi satu origin (fade keluar 600 ms, masuk 700 ms secara bersamaan), bukan router atau penundaan klik. Browser tanpa dukungan memakai navigasi biasa; browser tanpa `view-transition-name` mendapat fade masuk ringan 700 ms. Form, download, tab baru, anchor, Back/Forward, dan peringatan isian belum disimpan tetap mengikuti browser. Masking/transisi nonaktif pada reduced-motion dan cetak; pemulihan dari back-forward cache membersihkan sisa animasi.
+
+Opt-in View Transitions diletakkan di awal `<head>` ketiga layout agar tersedia sebelum browser menampilkan dokumen tujuan. Jangan memindahkannya ke media query atau hanya ke stylesheet eksternal: pada Chrome yang diuji, itu dapat membatalkan transisi saat navigasi. `<noscript>` mematikan opt-in untuk menjaga navigasi tanpa JavaScript; pada reduced-motion animasi snapshot dimatikan lewat CSS. Efek ini tidak memanggil `preventDefault()` atau menunda submit/link.
 
 ### Kontrak rute
 
@@ -119,6 +131,64 @@ Sesudah penyimpanan berhasil, redirect dengan `session('success')`. Saat operasi
 
 Status di form edit menggunakan permintaan terpisah. Jika isian berubah, JavaScript menahan terbit/tarik/hapus dan meminta pengguna menyimpan dahulu; tidak ada penyimpanan diam-diam. Tanpa JavaScript, petunjuk yang sama tetap tampil. Simpan perubahan tidak mengubah waktu terbit.
 
+## Kontrak portal guru dan absensi
+
+**Lingkup:** frontend absensi manual siswa per pertemuan mata pelajaran. Bukan sistem presensi guru/GPS/QR. Pembuatan akun, master siswa/kelas/mapel dan penugasan dikerjakan Khaidir/operator; halaman Kelas & siswa saat ini hanya membaca daftar. Guru dapat menambah jadwal untuk kelas yang ditugaskan dengan memilih mapel dari daftar operator. Hak operator untuk mengisi absensi menggunakan layar yang sama dengan otorisasi server, bukan akun guru bersama.
+
+### Route bernama
+
+| Metode | URL | Nama route | View/tindakan |
+| --- | --- | --- | --- |
+| GET / POST | `/guru/login` | `teacher.login` / `teacher.login.store` | `teacher.login` / autentikasi akun masing-masing |
+| POST | `/guru/logout` | `teacher.logout` | Invalidasi sesi |
+| GET | `/guru` | `teacher.dashboard` | `teacher.dashboard`, filter `date`, `class_id` |
+| GET | `/guru/jadwal/tambah` | `teacher.schedule.create` | `teacher.schedule`, form jadwal sekali/mingguan |
+| POST | `/guru/jadwal` | `teacher.schedule.store` | Simpan jadwal langsung aktif setelah lolos validasi; demo 501 |
+| GET | `/guru/kelas` | `teacher.classes` | `teacher.classes`, kelas dan siswa dalam penugasan |
+| GET | `/guru/pertemuan/{id}/absensi` | `teacher.attendance` | `teacher.attendance`, pertemuan baru atau koreksi |
+| PUT | `/guru/pertemuan/{id}/absensi` | `teacher.attendance.save` | Simpan atomik seluruh siswa per pertemuan |
+| GET | `/guru/rekap` | `teacher.report` | `teacher.report`, filter `period=day/month`, `date=Y-m-d`, `month=Y-m`, `class_id` |
+| GET | `/guru/rekap/ekspor/{format}` | `teacher.export` | `xlsx`/`pdf`, filter sama dengan rekap; demo memberi 501 |
+| GET / POST | `/guru/notifikasi` | `teacher.notifications` / `teacher.notifications.send` | Daftar tinjauan / kirim setelah konfirmasi; demo memberi 501 |
+
+Semua route kecuali login wajib sesi dan policy absensi. Arahkan tamu ke `teacher.login`. Jangan mengizinkan query `class_id`/ID pertemuan memperluas hak guru. Filter tanggal valid dengan format tepat; kelas tidak tersedia ditolak. Layout membutuhkan `$guru` (`name`, `email`) dan error bag standar; `$teacherPreview` hanya pada alat lokal.
+
+### Data view
+
+- **Tambah jadwal:** `$classes` koleksi kelas berizin (`id`, `name`) dan `$subjects` daftar mapel aktif dari operator (`id`, `name`). Jangan membatasi pilihan mapel pada teks `class.subject` dari fixture; jadwal baru memakai `subject_id`. Jika salah satu daftar kosong, form tidak tersedia. Coba `/guru/jadwal/tambah?scenario=schedule-error` untuk contoh old input/galat jam; `?scenario=empty` untuk daftar belum tersedia.
+
+- **Kelas:** koleksi `$classes`, item `id`, `name`, `subject`; `$students`: `id`, `name`, `class_id`. Gunakan ID internal, tidak perlu menampilkan NISN/NIK atau kontak wali.
+- **Jadwal:** `$classes`, `$meetings`, `$date` (Y-m-d), `$classId` (string atau kosong). Pertemuan berisi `id`, `class_id`, `class_name`, `subject`, `date` (Carbon), `start`/`end` (H:i WITA), `period` (label jam), `recorded` (bool), `version` (integer).
+- **Isian:** `$meeting`, `$students` roster pertemuan, `$records` koleksi di-key oleh `student_id` dengan `status` dan `note`, `$history` koleksi `at` (Carbon), `actor`, `description` berupa audit nyata. Halaman tanpa siswa tidak menyediakan tombol simpan.
+- **Rekap:** `$classes`, `$filters` (`period`, `date`, `month`, `class_id`), `$meetings`, `$rows`. Baris berisi `student`, `class_name`, `counts` dengan key berurutan `present`, `excused`, `sick`, `absent`; `unrecorded`, `total`. `sum(counts) + unrecorded = total`. Hitung siswa-pertemuan, bukan hari; dua jadwal pada tanggal sama tetap dua. Gunakan roster historis agar siswa pindah kelas tidak mengubah rekap lama. Pertemuan mendatang/berisi kosong tidak pernah dihitung alpa.
+- **Notifikasi:** `$notifications`, tiap item `student`, `meeting` dari catatan ketidakhadiran yang sudah tersimpan dan layak ditinjau. Kirim koleksi kosong bila tidak ada kandidat; jangan memakai fixture sebagai fallback. Pesan umum tidak menyertakan alasan medis/catatan. Status pengiriman nyata dan riwayat provider perlu disambungkan saat backend tersedia; UI demo tidak mengklaim pesan terkirim.
+
+### Payload dan aturan server
+
+**Tambah jadwal:** `_token`, `class_id`, `subject_id`, `kind=once|weekly`, `start_time`/`end_time` (H:i WITA), `period` (label jam, wajib, maksimal 30 karakter). Jenis `once` mewajibkan `date` (Y-m-d); jenis `weekly` mewajibkan `weekday` (ISO 1=Senin sampai 7=Minggu), `start_date` dan `end_date` (inklusif). Rentang mingguan harus memuat setidaknya satu hari yang dipilih. Jam selesai harus lebih besar dari jam mulai pada hari yang sama; tidak ada sesi lintas tengah malam. Akhir rentang boleh sama dengan awal jika cocok dengan hari pilihan.
+
+Form JavaScript menyembunyikan/menonaktifkan bidang jenis lain, mengecek urutan jam/tanggal dan keberadaan hari dalam rentang. Tanpa JavaScript kedua bagian tanggal tetap terlihat dan tidak `required` secara HTML supaya perpindahan jenis tidak terhalang bidang yang tidak dipakai; backend wajib `required_if`, validasi tanggal kalender, dan mengabaikan bidang jenis lain (termasuk nilai kosong yang ikut terkirim). Validasi frontend bukan pemeriksaan bentrok jadwal.
+
+Khaidir memverifikasi kelas dalam penugasan, mapel aktif yang boleh dipilih, serta guru dari sesi. Jangan menerima `teacher_id`/status aktif dari browser. Sekali lolos pemeriksaan, jadwal langsung aktif tanpa approval operator. Untuk mingguan, buat pertemuan sesuai rentang/hari secara atomik dan idempoten; periksa konflik seluruh kemunculan terhadap guru maupun kelas, termasuk request bersamaan. Interval berurutan yang tepat bersambung tidak bentrok (`mulaiA < selesaiB && selesaiA > mulaiB`). Jangan membuat sebagian rangkaian atau menimpa absensi yang sudah ada. Tolak konflik dengan error bag dan pertahankan input; hanya beri pesan sukses setelah commit transaksi. Jika kebijakan kalender/libur atau batas rentang semester dibutuhkan, sepakati dengan sekolah dan tampilkan secara eksplisit, jangan diam-diam melewati tanggal. Demo tidak menyimpan jadwal atau membuat pertemuan; POST tetap 501.
+
+Form kehadiran mengirim `_token`, `_method=PUT`, `version`, `attendance[student_id][status]`, `attendance[student_id][note]`, serta `reason` wajib untuk koreksi. `status` hanya `present/excused/sick/absent`; kosong ditolak pada penyimpanan lengkap. Catatan maksimal 250 karakter; alasan koreksi maksimal 500. Tidak ada status Hadir otomatis ketika halaman dibuka. Tombol **Isi yang kosong: Hadir** adalah tindakan eksplisit dan tidak mengganti pilihan lain. JavaScript memperingatkan ketika meninggalkan form yang berubah; tanpa JavaScript, form dan validasi HTML tetap tersedia tetapi konfirmasi meninggalkan halaman tidak aktif.
+
+Khaidir memvalidasi roster tepat (tidak kurang, duplikat, atau siswa kelas lain), izin penugasan, tanggal/jam sesuai kebijakan sekolah, versi terbaru, dan semua status di server. Transaksi menyimpan seluruh roster atau tidak sama sekali. Unique key `(meeting_id, student_id)` mencegah duplikasi. Konflik versi harus memberi galat, bukan menimpa; identitas pengisi berasal dari sesi, tidak dari form. Catat perubahan lama/baru, waktu, pengubah, dan alasan secara atomik. Jangan hapus audit ketika absensi dikoreksi. Gunakan old input dan error key `attendance.1.status`/`reason`; jangan mem-flash kata sandi.
+
+Usulan entitas untuk disepakati Khaidir: akun dan peran/izin, kelas, siswa, keanggotaan kelas historis, mata pelajaran, penugasan guru, pertemuan, roster pertemuan, catatan kehadiran, audit koreksi, relasi wali terverifikasi, serta delivery notifikasi. Ini kontrak rancangan, **belum migration**. Tabel publikasi tidak dipakai menampung absensi.
+
+Ekspor memakai kueri/policy yang sama dengan rekap dan seluruh filter yang tampil. Simpan file sementara privat, jangan di `public`; terapkan mitigasi formula injection untuk sel Excel. Tombol Cetak pratinjau hanya memanggil dialog cetak browser dengan watermark demo, bukan menghasilkan laporan resmi.
+
+POST notifikasi mengirim `_token`, `meeting_id`, `student_id`, `version`, `confirmed=1`. Backend memeriksa ulang kehadiran, versi dan izin; nomor/alamat wali serta isi pesan ditentukan server, bukan browser. Verifikasi persetujuan/penerima, gunakan antrean dan kunci idempotensi agar retry tidak menggandakan pesan. Bedakan menunggu/gagal/terkirim berdasarkan hasil provider; jangan melaporkan sukses sebelum ada bukti. Koreksi yang mengubah status harus membatalkan kandidat lama dan mengikuti kebijakan pemberitahuan koreksi sekolah. Kanal (WhatsApp/SMS/email), biaya, jadwal pengiriman, retensi, dan pengelola kontak wajib dikonfirmasi sebelum diaktifkan. Tidak ada panggilan provider dalam demo ini.
+
+### Uji penerimaan setelah integrasi
+
+1. Guru A tidak dapat melihat roster, rekap, ekspor, atau mengirim pesan dari kelas Guru B dengan mengganti URL/payload. Tamu tidak mendapat data siswa. Akun guru tidak mendapat hak admin publikasi.
+2. Satu siswa di dua pertemuan sehari menghasilkan dua catatan; siswa tanpa catatan tetap belum dicatat, bukan alpa. Rekap cocok dengan periode WITA dan roster historis.
+3. Simpan dan koreksi persisten setelah restart; alasan/audit ada; submit ganda dan konflik penyunting tidak menimpa diam-diam.
+4. Ekspor sama dengan filter dan isi database; kegagalan ekspor/antrean jelas, tidak menghasilkan file/pesan sukses palsu.
+5. Pengiriman ditolak bila penerima belum terverifikasi, persetujuan tidak ada, versi usang, atau pengirim tidak berizin. Retry tidak menggandakan pesan.
+
 ## Pengujian Yahya dan tim
 
 Jalankan server di terminal pertama. Di terminal kedua, dari folder proyek:
@@ -126,6 +196,8 @@ Jalankan server di terminal pertama. Di terminal kedua, dari folder proyek:
 ```powershell
 py -B portal\tests\admin_ui.py
 py -B portal\tests\public_ui.py
+py -B portal\tests\teacher_ui.py
+py -B portal\tests\parallax_ui.py
 ```
 
 Pengujian memakai Python Playwright dan Chrome yang sudah digunakan alat uji desain. Pada laptop baru yang belum memilikinya: pasang Python dan Chrome, lalu `py -m pip install playwright`.
@@ -133,5 +205,7 @@ Pengujian memakai Python Playwright dan Chrome yang sudah digunakan alat uji des
 Uji merender Blade di 1440, 1024, 390, dan 320 px: aset, overflow, menu, filter, pagination, form dan payload CSRF/method spoofing, old input, pesan validasi, status yang belum disimpan, Escape/Batal, fokus dialog, konfirmasi tanpa JavaScript, dan respons 501 yang jujur.
 
 Uji publik mencakup seluruh halaman dan detail, urutan grid dua berita terbaru, pagination, data kosong/tunggal, foto Tentang sekolah, menu keyboard, pause/reduced-motion Sorotan, navigasi tanpa JavaScript, serta contoh draf/jenis salah/URL tidak ada yang memberi 404. Jalankan keduanya setelah perubahan komponen bersama.
+
+Uji guru mencakup halaman responsif, absensi kosong (bukan otomatis hadir), isi massal tanpa menimpa status, payload PUT/CSRF, alasan koreksi wajib, old input/error, peringatan perubahan belum disimpan, hitungan rekap lintas pertemuan, filter tanggal/kelas, ekspor 501, konfirmasi notifikasi 501, cetak berlabel demo, data kosong dan form tanpa JavaScript. Uji ini tidak membuktikan otorisasi/persistensi/backend.
 
 **Setelah integrasi Khaidir:** ulangi target demo PRD pada aplikasi sebenarnya. Pastikan login salah ditolak server, tamu tidak bisa mengakses/mengubah konten, draf tersimpan di MySQL tetapi URL publik 404, terbit/edit langsung terlihat, tarik/hapus menyembunyikan isi, data tetap setelah restart, agenda tanpa tanggal ditolak, dan logout menutup akses. Uji pratinjau ini tidak membuktikan salah satu perilaku backend tersebut.

@@ -15,6 +15,32 @@ def layout_ok(page, width):
     expect(page.get_by_role('heading', level=1)).to_have_count(1)
 
 
+def home_layout_ok(page, width):
+    expect(page.get_by_role('heading', name='Tentang sekolah', exact=True)).to_have_count(1)
+    about = page.locator('.about:visible').bounding_box()
+    hero = page.locator('.hero').bounding_box()
+    image = page.locator('.hero-media').bounding_box()
+    if width > 900:
+        quick = page.locator('.quick').bounding_box()
+        highlight = page.locator('.highlight').bounding_box()
+        assert about['y'] >= quick['y'] + quick['height']
+        assert about['y'] + about['height'] <= highlight['y'] + 1
+        assert image['x'] == hero['x'] and image['width'] == hero['width']
+        assert image['height'] == hero['height']
+        for selector in ['.hero .ribbon', '.hero h1', '.hero p', '.hero .actions']:
+            box = page.locator(selector).bounding_box()
+            assert abs(box['x'] + box['width'] / 2 - width / 2) <= 1, selector
+        assert page.locator('.hero').evaluate('el => getComputedStyle(el).backgroundImage') == 'none'
+    else:
+        board = page.locator('.board').bounding_box()
+        admission = page.locator('.admission').bounding_box()
+        assert about['y'] >= board['y'] + board['height'] - 1
+        assert about['y'] + about['height'] <= admission['y'] + 1
+        if width <= 680:
+            assert image['height'] == 440
+            assert page.locator('.hero-copy').evaluate('el => getComputedStyle(el).textAlign') == 'start'
+
+
 def run(browser, url, width, height):
     context = browser.new_context(viewport={'width': width, 'height': height}, locale='id-ID')
     page = context.new_page()
@@ -29,7 +55,8 @@ def run(browser, url, width, height):
 
     page.goto(url + '/')
     layout_ok(page, width)
-    headings = page.locator('main h2').all_text_contents()
+    home_layout_ok(page, width)
+    headings = page.locator('main h2:visible').all_text_contents()
     start = headings.index('Berita, kegiatan, dan organisasi')
     assert headings[start:start + 3] == ['Berita, kegiatan, dan organisasi', 'Berita terbaru', 'Pengumuman terbaru']
     section = page.get_by_role('region', name='Berita terbaru', exact=True)
@@ -41,8 +68,8 @@ def run(browser, url, width, height):
         assert first['x'] == second['x'] and second['y'] >= first['y'] + first['height']
     else:
         assert first['y'] == second['y'] and second['x'] >= first['x'] + first['width']
-    expect(page.locator('.about-photo')).to_have_attribute('src', url + '/site/images/gerbang-depan.jpg')
-    assert page.locator('.about-photo').evaluate('(img) => img.naturalWidth / img.naturalHeight') == 4 / 3
+    expect(page.locator('.about-photo:visible')).to_have_attribute('src', url + '/site/images/gerbang-depan.jpg')
+    assert page.locator('.about-photo:visible').evaluate('(img) => img.naturalWidth / img.naturalHeight') == 4 / 3
     assert 'Jadwal layanan perpustakaan' not in page.locator('main').inner_text(), 'Draft leaked on homepage'
     assert 'Latihan upacara yang sudah selesai' not in page.locator('main').inner_text()
     cards.first.click()
@@ -112,6 +139,10 @@ def run(browser, url, width, height):
     else:
         page.get_by_role('navigation', name='Navigasi utama').get_by_role('link', name='Profil', exact=True).click()
     expect(page.get_by_role('heading', level=1)).to_have_text('Profil sekolah')
+    expect(page.get_by_role('heading', name='Visi', exact=True)).to_be_visible()
+    expect(page.get_by_text('Terwujudnya Lembaga Pendidikan yang Berkarakter, Unggul dan Berwawasan Global', exact=True)).to_be_visible()
+    expect(page.locator('.mission-list li')).to_have_count(8)
+    expect(page.locator('.mission-list li').nth(6)).to_have_text('Membangun sistem manajemen sekolah berbasis IT.')
     page.get_by_role('link', name='Masuk operator', exact=True).click()
     expect(page.get_by_role('heading', name='Masuk operator')).to_be_visible()
     page.get_by_role('link', name='Kembali ke situs').click()
@@ -127,6 +158,9 @@ def no_javascript(browser, url):
     page.goto(url)
     expect(page.get_by_role('navigation', name='Navigasi utama')).to_be_visible()
     expect(page.get_by_role('region', name='Berita terbaru').locator('.latest-card')).to_have_count(2)
+    for width in [390, 900, 901, 1440, 390]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        home_layout_ok(page, width)
     assert page.locator('.rail-track').first.evaluate('el => getComputedStyle(el).animationName') == 'none'
     page.get_by_role('navigation', name='Navigasi utama').get_by_role('link', name='Pengumuman', exact=True).click()
     expect(page.get_by_role('heading', level=1)).to_have_text('Pengumuman')

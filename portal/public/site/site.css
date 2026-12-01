@@ -95,6 +95,7 @@ main:focus{outline:none}
 .place{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .place svg{width:15px;height:15px}
 .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;padding:8px 0 80px}
+.about--desktop{display:none}
 .about-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:var(--r)}
 .about h2{font-size:34px;margin-bottom:14px}
 .about p{font-size:17px;color:var(--muted)}
@@ -207,6 +208,9 @@ main:focus{outline:none}
 .info-main section{margin-top:30px}
 .info-main h2{font-size:24px;margin-bottom:12px}
 .info-main p{color:var(--muted)}
+.mission-list{padding-left:24px;color:var(--muted)}
+.mission-list li{padding-left:6px;margin-bottom:12px}
+.mission-list li::marker{font-weight:700;color:var(--blue)}
 .wide-photo{width:100%;height:auto;aspect-ratio:16/8;object-fit:cover;border-radius:var(--r)}
 .pending-box{display:flex;gap:12px;align-items:flex-start;background:var(--gold-soft);border:1px solid #f1dc9b;border-radius:var(--r);padding:14px 16px;color:#5c4300;font-size:15px}
 .pending-box p{color:inherit}
@@ -252,6 +256,20 @@ main:focus{outline:none}
     .detail-grid,.info-grid,.about,.news-layout,.highlight{grid-template-columns:1fr}
     .detail-grid,.info-grid{gap:36px}
     .news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:901px){
+    .hero{background:#171717}
+    .hero-media{width:100%}
+    .hero-media img{object-position:center}
+    .hero-fade{width:100%;background:rgba(0,0,0,.58)}
+    .hero-inner{justify-content:center;min-height:600px;padding:80px 0 144px;text-align:center}
+    .hero-copy{max-width:800px}
+    .hero h1 span{display:inline;color:#fff}
+    .hero p{margin-inline:auto;max-width:600px;color:#fff}
+    .hero .actions{justify-content:center}
+    .hero .ribbon,.hero .btn-light{background:rgba(0,0,0,.3);border-color:#ccc}
+    .about--desktop{display:grid;padding:64px 0 0}
+    .about--mobile{display:none}
 }
 @media(max-width:680px){
     .wrap{width:calc(100% - 32px)}
