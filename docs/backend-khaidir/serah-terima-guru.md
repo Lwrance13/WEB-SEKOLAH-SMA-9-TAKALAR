@@ -1,0 +1,17 @@
+# Portal guru — hasil lokal dan serah terima
+
+**Versi:** `backend/khaidir-guru`, di atas MVP publikasi `6710c90`. MVP dapat ditinjau melalui [PR #1](https://github.com/Lwrance13/WEB-SEKOLAH-SMA-9-TAKALAR/pull/1) tanpa migration absensi. Tidak ada merge atau deployment staging dalam pemeriksaan ini.
+
+| Area | Hasil yang terbukti |
+|---|---|
+| Akun, kelas, akses (T033–T036) | CLI dry-run/apply, izin per akun, penugasan guru–kelas bertanggal dan mapel aktif. Guru hanya membuka kelas/pertemuan yang berhak diakses. Operator publikasi tidak otomatis memperoleh akses. Roster historis tidak berubah ketika siswa pindah kelas. |
+| Jadwal dan absensi (T037–T040) | Jadwal sekali/mingguan, penolakan bentrok guru/kelas termasuk pada koneksi bersamaan, simpan seluruh roster dalam transaksi. Di browser: login, simpan, koreksi, dan audit berhasil; kiriman dengan versi lama mendapat 409. Setelah aplikasi saja direstart, sesi, absensi, dan riwayat koreksi tetap. |
+| Rekap dan ekspor (T041–T044) | Hitungan harian/bulanan WITA per siswa-pertemuan. Jadwal dengan roster tanpa catatan termasuk **belum dicatat**, bukan Alpa. Layar, Excel dan PDF mematuhi filter kelas. Klik Excel menghasilkan berkas yang dapat dibuka dan angkanya cocok sebelum maupun setelah restart. PDF dari HTTP terautentikasi juga dapat dibaca dan isinya cocok. |
+| Batas PDF di browser | Klik tautan PDF memicu GET. Laravel menghasilkan `200 application/pdf`, `Content-Disposition: attachment`, dan dokumen lengkap. Pada Chrome dan Edge headless di laptop uji, browser mengamati `204` lalu unduhan batal; IDM juga membuat permintaan ke URL tersebut. Penghasil 204 dan tujuan akhir unduhan di IDM belum terbukti. **Jangan nyatakan klik unduh PDF lulus.** Ulangi satu klik di perangkat penerima tanpa intersepsi download manager dan cocokkan berkas dengan layar. Tidak ada perubahan pada pengaturan browser atau IDM. |
+| Notifikasi (T045–T047) | Guru berizin dapat melihat kandidat dari absensi tersimpan. POST memeriksa pasangan pertemuan/siswa, versi dan konfirmasi; bahkan permintaan valid ditolak 501. Tidak ada kontak wali nyata, pengiriman, antrean, atau integrasi provider. Menunggu kebijakan dan persetujuan sekolah. |
+
+**Bukti uji:** dari `portal/`, `php vendor/bin/phpunit --filter 'Teacher|Attendance|Schedule'` lulus **262 tes, 1.739 asersi**. Ini suite terarah, bukan pengulangan demo publik. Smoke browser menggunakan fixture sintetis pada `sman9takalar_test`; 13 tabel bisnis kembali kosong setelah pembersihan. Kendala unduhan browser di atas terpisah dari tes endpoint.
+
+**Untuk Syahlan:** pasang dependensi dari `composer.lock` pada PHP yang memenuhi `composer check-platform-reqs`. Cocokkan SHA rilis dan sasaran database, cadangkan aplikasi serta MySQL, lalu periksa `migrate:status`. Perluasan menambah `2026_12_02_000003_create_attendance_tables` setelah dua migration MVP. Ikuti [setup guru](setup-guru.md), gunakan penyimpanan ekspor privat dan web root `portal/public`. Jangan mengaktifkan worker pengiriman, mengimpor data asli untuk demo, atau mereset database untuk memperbaiki migration. Uji pulih rilis dan database pada salinan terisolasi sebelum go-live.
+
+**Belum ditandatangani:** uji integrasi bersama Yahya (T028), clone bersih oleh rekan (T029), staging/pemulihan bersama Syahlan (T032), keputusan sekolah (T045), implementasi pengiriman sesudah persetujuan (T046–T047), dan penerimaan akhir lintas modul (T048).
