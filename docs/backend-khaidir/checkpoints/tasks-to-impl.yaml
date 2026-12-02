@@ -1,6 +1,7 @@
 metadata:
   source_tasks: ../plan.md
-  scope: T005-T028
+  scope: T005-T048
+  final_handoff: ../serah-terima-guru.md
 tasks:
   - task_id: T005
     status: completed
@@ -141,3 +142,23 @@ tasks:
     status: pending_joint_review
     upstream_trace: {plan_item: '7', requirements: [REQ-006]}
     verification: ../integrasi-T028.md
+  - {task_id: T029, status: pending_peer_clone, verification: ../keputusan-dan-serah-terima.md}
+  - {task_id: T030, status: completed, verification: ../laporan-mvp-T030.md}
+  - {task_id: T031, status: completed, verification: ../keputusan-dan-serah-terima.md}
+  - {task_id: T032, status: pending_staging, verification: ../keputusan-dan-serah-terima.md}
+  - {task_id: T033, status: completed, verification: ../setup-guru.md}
+  - {task_id: T034, status: completed, verification: ../setup-guru.md}
+  - {task_id: T035, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T036, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T037, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T038, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T039, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T040, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T041, status: pending_school_policy, verification: ../serah-terima-guru.md}
+  - {task_id: T042, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T043, status: pending_browser_pdf_download, verification: ../serah-terima-guru.md}
+  - {task_id: T044, status: completed, verification: ../serah-terima-guru.md}
+  - {task_id: T045, status: pending_school_policy, verification: ../keputusan-dan-serah-terima.md}
+  - {task_id: T046, status: preview_only_sending_disabled, verification: ../serah-terima-guru.md}
+  - {task_id: T047, status: blocked_until_consent, verification: ../keputusan-dan-serah-terima.md}
+  - {task_id: T048, status: pending_final_acceptance, verification: ../serah-terima-guru.md}

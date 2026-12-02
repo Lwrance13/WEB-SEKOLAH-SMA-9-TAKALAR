@@ -4,9 +4,15 @@ use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AnnouncementController;
-use App\Http\Controllers\FeatureUnavailableController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\Teacher\AttendanceController;
+use App\Http\Controllers\Teacher\NotificationController;
+use App\Http\Controllers\Teacher\ReportController;
+use App\Http\Controllers\Teacher\ReportExportController;
+use App\Http\Controllers\Teacher\ScheduleController;
+use App\Http\Controllers\Teacher\SessionController as TeacherSessionController;
+use App\Http\Controllers\Teacher\TeacherDashboardController;
 use Illuminate\Support\Facades\Route;
 
 // Seluruh rute di file ini mendapat grup middleware web dari bootstrap/app.php.
@@ -45,22 +51,22 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::prefix('guru')->name('teacher.')->group(function () {
-	Route::middleware('guest')->group(function () {
-		Route::view('login', 'teacher.login')->name('login');
-		Route::post('login', FeatureUnavailableController::class)->middleware('throttle:6,1')->name('login.store');
+	Route::middleware('guest:web')->group(function () {
+		Route::get('login', [TeacherSessionController::class, 'create'])->name('login');
+		Route::post('login', [TeacherSessionController::class, 'store'])->middleware('throttle:teacher-login')->name('login.store');
 	});
-	Route::post('logout', FeatureUnavailableController::class)->middleware('auth')->name('logout');
+	Route::post('logout', [TeacherSessionController::class, 'destroy'])->middleware('auth:web')->name('logout');
 
-	Route::middleware(['auth', 'can:manage-attendance'])->group(function () {
-		Route::get('/', FeatureUnavailableController::class)->name('dashboard');
-		Route::get('jadwal/tambah', FeatureUnavailableController::class)->name('schedule.create');
-		Route::post('jadwal', FeatureUnavailableController::class)->name('schedule.store');
-		Route::get('kelas', FeatureUnavailableController::class)->name('classes');
-		Route::get('pertemuan/{id}/absensi', FeatureUnavailableController::class)->whereNumber('id')->name('attendance');
-		Route::put('pertemuan/{id}/absensi', FeatureUnavailableController::class)->whereNumber('id')->name('attendance.save');
-		Route::get('rekap', FeatureUnavailableController::class)->name('report');
-		Route::get('rekap/ekspor/{format}', FeatureUnavailableController::class)->whereIn('format', ['xlsx', 'pdf'])->name('export');
-		Route::get('notifikasi', FeatureUnavailableController::class)->name('notifications');
-		Route::post('notifikasi', FeatureUnavailableController::class)->name('notifications.send');
+	Route::middleware(['auth:web', 'can:manage-attendance', 'cache.headers:private;no_store'])->group(function () {
+		Route::get('/', [TeacherDashboardController::class, 'index'])->name('dashboard');
+		Route::get('jadwal/tambah', [ScheduleController::class, 'create'])->name('schedule.create');
+		Route::post('jadwal', [ScheduleController::class, 'store'])->name('schedule.store');
+		Route::get('kelas', [TeacherDashboardController::class, 'classes'])->name('classes');
+		Route::get('pertemuan/{id}/absensi', [AttendanceController::class, 'show'])->whereNumber('id')->name('attendance');
+		Route::put('pertemuan/{id}/absensi', [AttendanceController::class, 'save'])->whereNumber('id')->name('attendance.save');
+		Route::get('rekap', [ReportController::class, 'index'])->name('report');
+		Route::get('rekap/ekspor/{format}', ReportExportController::class)->whereIn('format', ['xlsx', 'pdf'])->name('export');
+		Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications');
+		Route::post('notifikasi', [NotificationController::class, 'send'])->name('notifications.send');
 	});
 });

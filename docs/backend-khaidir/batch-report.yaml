@@ -1,6 +1,6 @@
-batch_id: T005-T028
-completed_tasks: [T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018, T019, T020, T021, T022, T023, T024, T025, T026, T027]
-blocked_tasks: [T028] # Hanya uji bersama Yahya; pemeriksaan teknis lokal selesai.
+batch_id: T005-T048
+completed_tasks: [T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018, T019, T020, T021, T022, T023, T024, T025, T026, T027, T030, T031, T033, T034, T035, T036, T037, T038, T039, T040, T042, T044]
+blocked_tasks: [T028, T029, T032, T041, T043, T045, T046, T047, T048]
 base_commit: 8228ffd
 upstream_artifacts_consumed: [plan.md, ../../portal/README.md, ../../portal/composer.lock]
 traceability:
@@ -296,4 +296,11 @@ test_results:
     preview_script_exit_codes: {admin_ui.py: 0, public_ui.py: 0, teacher_ui.py: 0, parallax_ui.py: 0}
     remaining_test_rows: {users: 0, publications: 0}
     joint_review_with_yahya: pending
-notes: T027 lulus lokal. Bukti aplikasi nyata dan preview T028 terpisah di integrasi-T028.md; verifikasi bersama Yahya dan staging belum dijalankan.
+  teacher_portal_handoff:
+    report: serah-terima-guru.md
+    targeted_phpunit: {filter: 'Teacher|Attendance|Schedule', tests: 262, assertions: 1739, exit_code: 0}
+    browser_restart: {login: pass, attendance_and_audit_persisted: true, stale_version: 409, daily_monthly_xlsx_click: pass, pdf_endpoint_document: pass, pdf_browser_click: unverified}
+    guardian_delivery_enabled: false
+    staging_verified: false
+    mvp_pull_request: 1
+notes: Checklist mengacu pada plan.md. T041 menunggu keputusan kurikulum; T043 menunggu bukti unduhan PDF lewat klik pada perangkat penerima. Tidak ada persetujuan produksi atau pengiriman pesan nyata.

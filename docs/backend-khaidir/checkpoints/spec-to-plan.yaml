@@ -2,8 +2,8 @@ metadata:
   generated: '2026-12-02'
   source_spec: '../../PRD.md'
   target_plan: plan.md
-summary: {total_requirements: 6, covered_requirements: 6, missing_requirements: 0, coverage_percentage: 100}
-# ID lokal sesuai tabel terakhir plan.md; cakupan rencana MVP publikasi, bukan hasil uji aplikasi.
+summary: {total_requirements: 10, covered_requirements: 10, missing_requirements: 0, coverage_percentage: 100}
+# ID lokal sesuai tabel terakhir plan.md; cakupan rencana, bukan hasil uji aplikasi.
 requirements:
   - {req_id: REQ-001, description: Setup dan alur kerja tim, items: [1, 2, 8]}
   - {req_id: REQ-002, description: MySQL persisten dan akun operator, items: [3, 6]}
@@ -11,5 +11,9 @@ requirements:
   - {req_id: REQ-004, description: Demo Pengumuman dua jendela, items: [5, 6]}
   - {req_id: REQ-005, description: Publikasi dan halaman publik, items: [6, 7]}
   - {req_id: REQ-006, description: Pengujian dan serah terima MVP, items: [7, 8]}
+  - {req_id: REQ-007, description: Identitas guru dan kelas berizin, items: [9]}
+  - {req_id: REQ-008, description: Jadwal pertemuan dan audit absensi, items: [9, 10]}
+  - {req_id: REQ-009, description: Rekap WITA dan ekspor privat, items: [11]}
+  - {req_id: REQ-010, description: Privasi dan notifikasi wali, items: [9, 12]}
 missing_requirements: []
 orphan_plan_items: []

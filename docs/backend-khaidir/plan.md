@@ -9,6 +9,7 @@ Acuan: [PRD §1–9](../../PRD.md), [pembagian kerja tim](../../README.md), [kon
 | 1–3 · Fondasi | Branch sendiri, Laravel, lingkungan lokal, MySQL dan akun operator | Aplikasi nyata bisa dijalankan dari setup bersih |
 | 4–6 · Demo pertama | Login, Pengumuman, data publik dan bukti persistensi | T024 lulus di dua jendela, bukan di server preview |
 | 7–8 · MVP publikasi | Berita, Agenda, Beranda, halaman statis, pengujian dan serah terima | T032 lulus; MVP bisa diserahkan tanpa menunggu absensi |
+| 9–12 · Perluasan guru | Penugasan, jadwal, absensi, koreksi, rekap, ekspor dan notifikasi | Hak akses dan integritas data terbukti; kanal nyata hanya diaktifkan dengan izin sekolah |
 
 **Cara memakai:** selesaikan satu kotak, jalankan pemeriksaannya, baru centang. Untuk tiap tahap catat tanggal, commit, uji yang dijalankan, hasil yang diharapkan/aktual, dan kendala. Jika gagal, biarkan kotak kosong. Nama berkas baru di bawah adalah usulan lokasi; nama rute dan data view mengikuti kontrak yang sudah dipakai frontend. Lokasi relatif terhadap `portal/` kecuali disebut lain.
 
@@ -119,11 +120,43 @@ Acuan: [PRD §1–9](../../PRD.md), [pembagian kerja tim](../../README.md), [kon
 ## 8. Dokumentasikan dan serahkan MVP — T029–T032
 
 - [ ] T029 [Plan:8] Lengkapi `portal/README.md`: syarat PHP/Composer/MySQL, menyiapkan DB kosong, menyalin `.env.example`, membuat kunci sekali, instalasi lockfile, migration, akun awal, data `[DEMO]`, menjalankan Artisan, menjalankan tes dan membedakan aplikasi nyata dari preview. **Cek:** minta satu rekan mengikuti dari clone bersih dengan DB lokal baru tanpa meminta `.env` milikmu.
-- [ ] T030 [Plan:8] Untuk laporan tugas akhir, siapkan ERD **sesuai migration aktual**, matriks peran, alur perubahan status, dan tabel uji: `skenario | prasyarat | langkah | hasil harapan | hasil aktual | bukti | commit`. Sertakan hasil negatif (tamu, draf, agenda tanpa tanggal), bukan hanya screenshot sukses. Samarkan data sensitif dan jangan memasukkan dump database.
-- [ ] T031 [Plan:8] Tinjau diff branch sendiri: kode, migration, tes, instruksi setup; jangan ikutkan `.env`, vendor, password, data siswa atau hasil ekspor. Ketika siap diserahkan, push **branch sendiri** lalu buat pull request ke branch integrasi yang disepakati tim. Minta Yahya mengecek kontrak dan jelaskan ke Syahlan daftar migration/perubahan. Jangan force-push atau otomatis menganggap branch frontend adalah tujuan merge.
+- [x] T030 [Plan:8] ERD, matriks peran, transisi status, tabel uji dan kasus negatif tersedia di [laporan MVP](laporan-mvp-T030.md), termasuk dalam commit `6710c90`.
+- [x] T031 [Plan:8] Diff MVP diperiksa, `backend/khaidir` dipush dan [draft PR #1](https://github.com/Lwrance13/WEB-SEKOLAH-SMA-9-TAKALAR/pull/1) diajukan ke `frontend/yahya`. Permintaan review kontrak dan petunjuk migration disertakan; bukan persetujuan review atau perintah merge.
 - [ ] T032 [Plan:8] Bersama Syahlan, uji staging di commit yang sama: HTTPS, web root `portal/public`, debug mati, database staging terpisah, backup sebelum migration, `APP_KEY` tetap. Ulangi demo T024 di perangkat lain; jangan reset/seed ulang DB untuk memperbaiki demo. **MVP selesai bila:** kriteria PRD §7 terbukti, tim mencatat versi dan hasil, serta ada langkah pemulihan aplikasi **dan** data jika skema berubah. Deployment milik Syahlan; Khaidir bertanggung jawab atas migration dan verifikasi data.
 
+## 9. Perluasan: identitas guru, penugasan dan roster — T033–T036
+
+- [x] T033 [Plan:9] CLI/impor, akun pribadi, penugasan guru–kelas dan mapel aktif disepakati. [Prosedur dan matriks peran](setup-guru.md); penunjukan petugas produksi tetap milik sekolah.
+- [x] T034 [Plan:9] Migration absensi dan roster historis diuji pada MySQL tes, termasuk pindah kelas dan relasi audit (`AttendanceSchemaTest`, `AttendanceReportTest`).
+- [x] T035 [Plan:9] Login/logout, dashboard WITA, Kelas & siswa baca-saja, serta scope guru pada baca/tulis aktif. Identitas dari sesi; bukan dari isian form.
+- [x] T036 [Plan:9] `TeacherAccessTest`, `AttendanceReportTest` dan `AttendanceNotificationTest` memeriksa guru A/B, operator, tanpa penugasan, pencabutan izin, dan penolakan akses lintas kelas.
+
+## 10. Jadwal dan pencatatan absensi — T037–T040
+
+- [x] T037 [Plan:10] Jadwal sekali/mingguan memakai kelas tugas, mapel aktif, hari/rentang inklusif, jam WITA dan identitas sesi. `ScheduleDefinitionTest` dan `TeacherScheduleTest` lulus.
+- [x] T038 [Plan:10] Pembentukan pertemuan dan roster atomik; bentrok guru/kelas menggagalkan seluruh rangkaian, interval bersambung diterima. Uji dua koneksi: `TeacherScheduleConcurrencyTest`. Tidak ada kalender libur sekolah yang diasumsikan.
+- [x] T039 [Plan:10] GET/PUT absensi memakai snapshot roster dan status eksplisit setiap siswa. `TeacherAttendanceTest` menguji roster kosong, kurang, asing, duplikat, serta rollback tanpa simpan parsial.
+- [x] T040 [Plan:10] Koreksi memerlukan alasan, versi dan jejak audit. Uji dua editor dan pemeriksaan browser setelah restart membuktikan penolakan versi lama (409) dan audit tetap tersimpan.
+
+## 11. Rekap dan ekspor privat — T041–T044
+
+- [ ] T041 [Plan:11] Hubungkan `teacher.report` ke kueri berizin yang sama untuk layar dan ekspor. Validasi `period=day|month`, tanggal `Y-m-d` atau bulan `Y-m`, dan `class_id`. Hitung dalam WITA dari roster **historis** dan pertemuan yang relevan; kosong berarti *belum dicatat*, bukan Alpa. Sepakati cara menampilkan sesi mendatang tanpa menyatakannya sebagai ketidakhadiran.
+- [x] T042 [Plan:11] `AttendanceSummaryTest` dan `AttendanceReportTest` menguji hitungan siswa-pertemuan, roster historis, kosong/belum dicatat, pindah kelas, dan batas periode WITA. Angka layar dan dokumen dibandingkan sebelum/sesudah restart.
+- [ ] T043 [Plan:11] Hubungkan `teacher.export` untuk `xlsx` dan `pdf` saja. Pilih pustaka yang kompatibel dengan lockfile dan hosting, gunakan filter/policy rekap yang sama. File sementara harus privat dengan masa simpan terbatas; pastikan sel teks Excel tidak dieksekusi sebagai formula. Cetak browser bukan pengganti ekspor resmi. **Cek:** buka kedua file, cocokkan baris/angka dengan tampilan; path publik tidak dapat digunakan untuk mengunduh file pribadi.
+- [x] T044 [Plan:11] `AttendanceReportTest` memeriksa kelas tanpa izin, filter/format salah, dataset kosong, gagal ekspor, dan penyimpanan privat. Dokumen keluaran endpoint cocok dengan layar setelah restart. Kendala klik PDF di mesin ini dicatat pada T043.
+
+T041: aturan yang berjalan menghitung roster mendatang sebagai *belum dicatat*, bukan Alpa; keputusan kurikulum untuk produksi belum tercatat. T043: backend XLSX/PDF dan klik Excel terverifikasi; klik unduh PDF pada perangkat ini belum lulus. [Bukti dan langkah tindak lanjut](serah-terima-guru.md).
+
+## 12. Notifikasi wali dan serah terima perluasan — T045–T048
+
+- [ ] T045 [Plan:12] **Sebelum mengaktifkan pengiriman**, minta keputusan sekolah: kanal/provider dan biaya, persetujuan serta verifikasi wali, siapa mengelola kontak, jam pengiriman, retensi, serta prosedur jika absensi dikoreksi. Jika belum disetujui, biarkan pengiriman nonaktif. Tinjauan dengan data fiktif boleh diuji; jangan menyebut pesan nyata telah terkirim.
+- [ ] T046 [Plan:12] Hubungkan GET `teacher.notifications` ke ketidakhadiran yang benar-benar tersimpan dan berizin. Pada POST `.notifications.send` minta `meeting_id`, `student_id`, `version`, `confirmed=1`; periksa lagi status absensi, versi, izin, persetujuan dan wali terverifikasi. Pilih penerima serta susun isi pesan di server, tanpa catatan medis. **Cek:** menyimpan absensi saja tidak mengirim pesan; perubahan absensi membatalkan kandidat lama.
+- [ ] T047 [Plan:12] Setelah persetujuan, siapkan catatan pengiriman, antrean setelah commit, kunci idempotensi dan pembaruan status berdasar bukti provider. Bedakan menunggu, gagal dan terkirim; timeout bukan bukti terkirim. Uji dulu dengan provider uji dan penerima fiktif. **Cek:** pengulangan permintaan tidak mengirim dua kali, persetujuan dicabut/versi usang ditolak, laporan/log tidak memuat kontak atau isi sensitif yang tidak diperlukan.
+- [ ] T048 [Plan:12] Ulangi matriks peran dan uji lintas modul pada aplikasi nyata: guru A/B dan operator berizin/tidak berizin; jadwal bentrok/berulang; simpan/koreksi bersamaan; rekap, ekspor, dan retry pengiriman. Serahkan migration, pengaturan antrean, batas yang masih nonaktif, bukti dan commit kepada Syahlan. **Perluasan selesai** hanya untuk fitur yang benar-benar teruji. Bila belum ada persetujuan provider/sekolah, tulis *pengiriman nyata belum diaktifkan*, bukan *lulus*.
+
 ## Cara membuktikan hasil tiap tahap
+
+**Batas T045–T048:** pratinjau privat dan penolakan kiriman telah diuji, tetapi kanal, persetujuan wali, retry provider, dan penerimaan staging belum ada. Jangan mengaktifkan pengiriman. Lihat [serah terima guru](serah-terima-guru.md).
 
 | Yang ingin dibuktikan | Uji yang dipakai | Bukti yang tidak cukup |
 |---|---|---|
@@ -131,6 +164,7 @@ Acuan: [PRD §1–9](../../PRD.md), [pembagian kerja tim](../../README.md), [kon
 | Persistensi, indeks dan konflik dua pengguna | MySQL sungguhan; koneksi terpisah untuk kasus bersamaan; restart tanpa seeder untuk demo | Array fixture, SQLite saja, atau dua klik yang berjalan berurutan |
 | Halaman, sesi, CSRF dan alur dosen | Aplikasi Artisan + browser operator dan browser privat; catat URL, status dan ID yang sama | Hanya pengujian server pratinjau |
 | Perilaku UI yang sudah diserahkan | Empat skrip Python Playwright pada preview; uji tersendiri pada aplikasi terintegrasi | Mengganti ekspektasi 501 di tes preview agar terlihat lulus |
+| Pengiriman wali | Provider uji untuk simulasi; konfirmasi provider untuk klaim pengiriman nyata | Job masuk antrean atau tombol berhasil ditekan |
 
 Jika MySQL atau browser belum tersedia, uji bagian yang bisa dijalankan dan tandai sisanya **belum terverifikasi**. Jangan memakai data asli siswa, wali, sandi, token, `.env`, atau dump DB sebagai bukti tugas akhir. Form pendaftaran siswa, portal nilai, pembayaran, e-learning, unggah media dan redesain UI **bukan** bagian checklist backend ini.
 
@@ -146,3 +180,7 @@ ID di bawah hanya indeks checklist ini; PRD asli tetap menjadi acuan fitur. Kolo
 | REQ-004 | Siklus Pengumuman — PRD §1, §3–4, §7, panduan hlm. 8 | 5, 6 | Tes alur dan demonstrasi dua jendela |
 | REQ-005 | Halaman publik, Berita dan Agenda — PRD §3–4, §7 | 6, 7 | Data terbit saja, 404, urutan WITA, render data kosong |
 | REQ-006 | Serah terima teruji — PRD §6–8, panduan hlm. 5, 7–8 | 7, 8 | Hasil tes, ERD aktual, PR, versi staging, prosedur pemulihan |
+| REQ-007 | Akun guru & batas penugasan — PRD §9, README portal | 9 | Matriks peran, roster historis, tes akses lintas kelas |
+| REQ-008 | Jadwal, absensi atomik & audit — PRD §9, README portal | 9, 10 | Tes bentrok jadwal, simpan lengkap, versi dan audit |
+| REQ-009 | Rekap WITA & ekspor privat — PRD §9, README portal | 11 | Angka cocok dengan MySQL, file berizin |
+| REQ-010 | Notifikasi, privasi & persetujuan — PRD §5, §9, README portal | 9, 12 | Status dan izin nyata, retry tidak menggandakan, dokumentasi batas aktivasi |

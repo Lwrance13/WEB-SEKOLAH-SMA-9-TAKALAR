@@ -12,7 +12,7 @@ Pada lebar PC (>900 px), banner memakai foto sekolah penuh dengan teks di tengah
 
 Visi dan delapan misi pada Profil ditranskripsi dari foto papan sekolah yang diberikan tim (`WhatsApp Image 2026-11-28 at 02.41.56.jpeg`), disimpan pada `site.vision` (teks) dan `site.missions` (daftar teks). Informasi lain yang belum diterima tetap menunggu konfirmasi.
 
-Di branch `backend/khaidir`, **operator bisa membuat, mengedit, menerbitkan, menarik, dan menghapus publikasi di MySQL**. Semua rute pengelolaan memeriksa sesi web dan izin operator. Pengunjung tanpa login bisa membaca Pengumuman, Berita, dan Agenda terbit dari Beranda atau dari `/pengumuman`, `/berita`, dan `/agenda`. Login guru belum terhubung. Pratinjau Yahya tetap terpisah dan memakai fixture baca-saja.
+MVP publikasi ada di `backend/khaidir` (`6710c90`, [PR #1](https://github.com/Lwrance13/WEB-SEKOLAH-SMA-9-TAKALAR/pull/1)). Perluasan di `backend/khaidir-guru` menambahkan login `/guru/login`, jadwal, absensi, koreksi, rekap dan ekspor privat. Lihat [setup akun dan penugasan guru](../docs/backend-khaidir/setup-guru.md) dan [hasil uji serta batas PDF/notifikasi](../docs/backend-khaidir/serah-terima-guru.md). **Pengiriman ke wali tidak aktif.** Pratinjau Yahya tetap terpisah dan menggunakan fixture baca-saja.
 
 - **Arfan (UI/UX admin/guru saja):** rancang dan tinjau login, navigasi, publikasi admin, jadwal, kelas/siswa, absensi/koreksi, rekap, dan pratinjau notifikasi guru pada HP/laptop sesuai frontend yang ada. Tidak mendesain publik atau membuat backend. Langkah dan checklist ada di panduan tim halaman 4, 9–10.
 - **Yahya (seluruh frontend):** miliki view publik/admin/guru, layout/component, aset `public/site`, `public/admin`, `public/guru`, serta uji antarmuka.
@@ -23,7 +23,7 @@ Di branch `backend/khaidir`, **operator bisa membuat, mengedit, menerbitkan, men
 
 ### 1. Ambil versi yang berisi aplikasi Laravel
 
-Minta **branch atau SHA commit backend yang sudah dibagikan** oleh Khaidir. Saat T029 ditulis, `backend/khaidir` masih lokal, dan commit dasarnya (`8228ffd`) sama dengan `frontend/yahya`: commit itu punya `composer.lock`, tetapi tidak punya `portal/artisan`. Clone frontend cukup untuk pratinjau, bukan untuk langkah di bawah. Jika commit backend belum tersedia, berhenti di sini; jangan menyalin `.env` atau `vendor` dari laptop lain.
+Untuk MVP gunakan `backend/khaidir` pada revisi yang diajukan di PR #1. Untuk absensi gunakan `backend/khaidir-guru`, bukan commit MVP. Cocokkan SHA dengan versi yang sedang diuji; jangan menyalin `.env` atau `vendor` dari laptop lain.
 
 Setelah `backend/khaidir` tersedia di origin, buka PowerShell di folder induk yang kosong:
 
@@ -85,7 +85,7 @@ Pastikan terminal tidak menimpa konfigurasi berkas melalui `APP_ENV`, `APP_KEY`,
 
 ### 5. Migrasikan dev dan buat operator pertama
 
-1. Pastikan `.env` menunjuk ke `sman9takalar_dev` sebagai `sman9_dev`. Jalankan `php artisan migrate`, lalu `php artisan migrate:status`. Kedua migration (`create_users_table` dan `create_publications_table`) harus berstatus `Ran`; tidak perlu seeder untuk memulai.
+1. Pastikan `.env` menunjuk ke `sman9takalar_dev` sebagai `sman9_dev`. Jalankan `php artisan migrate`, lalu `php artisan migrate:status`. Untuk MVP, `create_users_table` dan `create_publications_table` harus `Ran`. Untuk branch guru, pastikan juga `create_attendance_tables` sudah `Ran`. Tidak perlu seeder untuk memulai.
 2. Jalankan **`php artisan operator:create`** di terminal interaktif. Isi email dan nama operator. Ketik sandi **langsung di prompt tersembunyi** dan ulangi; minimal 12 karakter, maksimal 72 byte. Jangan taruh sandi operator di argumen, `.env`, Git, tangkapan layar, atau chat. Perintah tidak mengubah nama/sandi operator yang sudah ada dan tidak menaikkan hak pengguna nonoperator.
 
 ### 6. Jalankan tes backend pada skema tes saja
@@ -98,7 +98,7 @@ php artisan migrate:status --env=testing
 php vendor/bin/phpunit
 ```
 
-Pastikan kedua migration berstatus `Ran` pada skema **tes** sebelum menjalankan PHPUnit. Suite memakai `phpunit.xml` dan `Tests\TestCase` untuk menolak konfigurasi yang salah; tes yang menulis data memakai transaksi. Tidak perlu server web, operator nyata, atau data demo. Jika guard menolak, periksa konfigurasi tes, bukan menonaktifkan guard. Lihat [petunjuk tes backend](tests/README.md).
+Pastikan semua migration pada branch yang diuji berstatus `Ran` di skema **tes**. Suite memakai `phpunit.xml` dan `Tests\TestCase` untuk menolak konfigurasi yang salah. Tes konkurensi memakai koneksi terpisah dan membersihkan fixture miliknya. Tidak perlu server web, operator nyata, atau data demo. Jika guard menolak, periksa konfigurasi tes, bukan menonaktifkan guard. Lihat [petunjuk tes backend](tests/README.md).
 
 ## Mencoba alur operator di aplikasi nyata
 
@@ -274,7 +274,7 @@ Form kehadiran mengirim `_token`, `_method=PUT`, `version`, `attendance[student_
 
 Khaidir memvalidasi roster tepat (tidak kurang, duplikat, atau siswa kelas lain), izin penugasan, tanggal/jam sesuai kebijakan sekolah, versi terbaru, dan semua status di server. Transaksi menyimpan seluruh roster atau tidak sama sekali. Unique key `(meeting_id, student_id)` mencegah duplikasi. Konflik versi harus memberi galat, bukan menimpa; identitas pengisi berasal dari sesi, tidak dari form. Catat perubahan lama/baru, waktu, pengubah, dan alasan secara atomik. Jangan hapus audit ketika absensi dikoreksi. Gunakan old input dan error key `attendance.1.status`/`reason`; jangan mem-flash kata sandi.
 
-Usulan entitas untuk disepakati Khaidir: akun dan peran/izin, kelas, siswa, keanggotaan kelas historis, mata pelajaran, penugasan guru, pertemuan, roster pertemuan, catatan kehadiran, audit koreksi, relasi wali terverifikasi, serta delivery notifikasi. Ini kontrak rancangan, **belum migration**. Tabel publikasi tidak dipakai menampung absensi.
+Migration `2026_12_02_000003_create_attendance_tables` menambah izin, kelas, siswa, keanggotaan historis, mapel, penugasan guru, jadwal, pertemuan, roster, absensi dan audit koreksi. `publications` tidak menampung absensi. Relasi wali, persetujuan kanal, dan riwayat pengiriman belum dibuat; pada aplikasi nyata POST notifikasi yang valid tetap ditolak, bukan dikirim atau diantrekan.
 
 Ekspor memakai kueri/policy yang sama dengan rekap dan seluruh filter yang tampil. Simpan file sementara privat, jangan di `public`; terapkan mitigasi formula injection untuk sel Excel. Tombol Cetak pratinjau hanya memanggil dialog cetak browser dengan watermark demo, bukan menghasilkan laporan resmi.
 
