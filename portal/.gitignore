@@ -3,6 +3,7 @@
 /.env
 /.env.*
 !/.env.example
+!/.env.testing.example
 /public/hot
 /storage/*.key
 /storage/logs/*.log

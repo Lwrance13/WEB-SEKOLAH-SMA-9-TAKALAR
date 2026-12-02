@@ -1,0 +1,299 @@
+batch_id: T005-T028
+completed_tasks: [T005, T006, T007, T008, T009, T010, T011, T012, T013, T014, T015, T016, T017, T018, T019, T020, T021, T022, T023, T024, T025, T026, T027]
+blocked_tasks: [T028] # Hanya uji bersama Yahya; pemeriksaan teknis lokal selesai.
+base_commit: 8228ffd
+upstream_artifacts_consumed: [plan.md, ../../portal/README.md, ../../portal/composer.lock]
+traceability:
+  - {requirement: REQ-001, plan_item: '2', task: T005}
+  - {requirement: REQ-001, plan_item: '2', task: T006}
+  - {requirement: REQ-001, plan_item: '2', task: T007}
+  - {requirement: REQ-001, plan_item: '2', task: T008}
+  - {requirement: REQ-002, plan_item: '3', task: T009}
+  - {requirement: REQ-002, plan_item: '3', task: T010}
+  - {requirement: REQ-002, plan_item: '3', task: T011}
+  - {requirement: REQ-002, plan_item: '3', task: T012}
+  - {requirement: REQ-003, plan_item: '4', task: T013}
+  - {requirement: REQ-003, plan_item: '4', task: T014}
+  - {requirement: REQ-003, plan_item: '4', task: T015}
+  - {requirement: REQ-003, plan_item: '4', task: T016}
+  - {requirement: REQ-003, plan_item: '5', task: T017}
+  - {requirement: REQ-004, plan_item: '5', task: T017}
+  - {requirement: REQ-003, plan_item: '5', task: T018}
+  - {requirement: REQ-004, plan_item: '5', task: T018}
+  - {requirement: REQ-003, plan_item: '5', task: T019}
+  - {requirement: REQ-004, plan_item: '5', task: T019}
+  - {requirement: REQ-003, plan_item: '5', task: T020}
+  - {requirement: REQ-004, plan_item: '5', task: T020}
+  - {requirement: REQ-004, plan_item: '6', task: T021}
+  - {requirement: REQ-005, plan_item: '6', task: T021}
+  - {requirement: REQ-004, plan_item: '6', task: T022}
+  - {requirement: REQ-005, plan_item: '6', task: T022}
+  - {requirement: REQ-004, plan_item: '6', task: T023}
+  - {requirement: REQ-005, plan_item: '6', task: T023}
+  - {requirement: REQ-002, plan_item: '6', task: T024}
+  - {requirement: REQ-004, plan_item: '6', task: T024}
+  - {requirement: REQ-005, plan_item: '6', task: T024}
+  - {requirement: REQ-005, plan_item: '7', task: T025}
+  - {requirement: REQ-005, plan_item: '7', task: T026}
+  - {requirement: REQ-005, plan_item: '7', task: T027}
+  - {requirement: REQ-006, plan_item: '7', task: T028}
+files_changed:
+  T005:
+    cli: [portal/artisan, portal/routes/console.php]
+    bootstrap: [portal/bootstrap/app.php, portal/bootstrap/providers.php, portal/app/Providers/AppServiceProvider.php]
+    http: [portal/public/index.php, portal/public/.htaccess, portal/routes/web.php]
+    config: [portal/config/app.php, portal/config/filesystems.php]
+    runtime_directories: [portal/bootstrap/cache, portal/storage, portal/database]
+  T006:
+    template: portal/.env.example
+    local_only: [portal/.env, portal/.env.testing]
+  T007:
+    routing: [portal/routes/web.php, portal/bootstrap/app.php, portal/server.php, portal/public/.htaccess]
+    unavailable: portal/app/Http/Controllers/FeatureUnavailableController.php
+    error_views: [portal/resources/views/errors/419.blade.php, portal/resources/views/errors/503.blade.php]
+    test: portal/tests/Feature/WebNavigationTest.php
+  T008:
+    runner: [portal/phpunit.xml, portal/tests/TestCase.php]
+    tests: [portal/tests/Feature/ApplicationSmokeTest.php, portal/tests/Feature/WebNavigationTest.php]
+    setup: [portal/.env.testing.example, portal/.gitignore, portal/tests/README.md]
+  T009:
+    migration: portal/database/migrations/2026_12_02_000001_create_users_table.php
+    model: portal/app/Models/User.php
+    gate: portal/app/Providers/AppServiceProvider.php
+    tests: [portal/tests/Feature/UserModelTest.php, portal/tests/README.md]
+  T010:
+    migration: portal/database/migrations/2026_12_02_000002_create_publications_table.php
+    test: portal/tests/Feature/PublicationSchemaTest.php
+  T011:
+    models: [portal/app/Models/Publication.php, portal/app/Models/User.php]
+    test: portal/tests/Feature/PublicationModelTest.php
+  T012:
+    command: portal/app/Console/Commands/CreateOperator.php
+    seeders: [portal/database/seeders/DatabaseSeeder.php, portal/database/seeders/DemoSeeder.php]
+    tests: [portal/tests/Feature/OperatorSetupTest.php, portal/tests/Feature/DemoSeederTest.php]
+    instructions: portal/README.md
+  T013:
+    controller: portal/app/Http/Controllers/Admin/SessionController.php
+    wiring: [portal/routes/web.php, portal/app/Providers/AppServiceProvider.php]
+    test: portal/tests/Feature/AdminLoginTest.php
+    instructions: portal/README.md
+  T014:
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    wiring: [portal/routes/web.php, portal/app/Providers/AppServiceProvider.php]
+    views: [portal/resources/views/admin/publications/unavailable.blade.php, portal/resources/views/errors/403.blade.php]
+    test: portal/tests/Feature/PublicationAccessTest.php
+    instructions: portal/README.md
+  T015:
+    controller: portal/app/Http/Controllers/Admin/SessionController.php
+    wiring: portal/routes/web.php
+    test: portal/tests/Feature/AdminLogoutTest.php
+    instructions: portal/README.md
+  T016:
+    test: portal/tests/Feature/AdminAccessTest.php
+    instructions: portal/tests/README.md
+  T017:
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    wiring: portal/routes/web.php
+    tests: [portal/tests/Feature/AdminPublicationPagesTest.php, portal/tests/Feature/AdminAccessTest.php]
+    instructions: portal/README.md
+  T018:
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    wiring: portal/routes/web.php
+    validation: portal/app/Http/Requests/StorePublicationRequest.php
+    action: portal/app/Actions/CreatePublication.php
+    test: portal/tests/Feature/PublicationStoreTest.php
+    instructions: portal/README.md
+  T019:
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    wiring: portal/routes/web.php
+    validation: [portal/app/Http/Requests/PublicationContentRequest.php, portal/app/Http/Requests/StorePublicationRequest.php, portal/app/Http/Requests/UpdatePublicationRequest.php]
+    test: portal/tests/Feature/PublicationUpdateTest.php
+    instructions: portal/README.md
+  T020:
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    wiring: portal/routes/web.php
+    test: portal/tests/Feature/PublicationWorkflowTest.php
+    instructions: portal/README.md
+  T021:
+    controller: portal/app/Http/Controllers/AnnouncementController.php
+    model: portal/app/Models/Publication.php
+    wiring: portal/routes/web.php
+    test: portal/tests/Feature/AnnouncementPagesTest.php
+    instructions: portal/README.md
+  T022:
+    controller: portal/app/Http/Controllers/HomeController.php
+    wiring: portal/routes/web.php
+    test: portal/tests/Feature/HomePageTest.php
+    instructions: portal/README.md
+  T023:
+    test: portal/tests/Feature/PublicPublicationTest.php
+    instructions: portal/tests/README.md
+  T024:
+    evidence: docs/backend-khaidir/demo-T024.md
+    public_screenshots: docs/backend-khaidir/bukti-T024/
+  T025:
+    controllers: [portal/app/Http/Controllers/NewsController.php, portal/app/Http/Controllers/AnnouncementController.php, portal/app/Http/Controllers/PublishedArticleController.php]
+    wiring: portal/routes/web.php
+    test: portal/tests/Feature/NewsPublicationTest.php
+    instructions: portal/README.md
+  T026:
+    controllers: [portal/app/Http/Controllers/AgendaController.php, portal/app/Http/Controllers/HomeController.php]
+    model: portal/app/Models/Publication.php
+    wiring: portal/routes/web.php
+    test: portal/tests/Feature/AgendaPublicationTest.php
+    instructions: portal/README.md
+  T027:
+    test: portal/tests/Feature/StaticSchoolPagesTest.php
+    evidence: docs/backend-khaidir/integrasi-T028.md
+  T028:
+    evidence: docs/backend-khaidir/integrasi-T028.md
+test_results:
+  cli: {command: 'php artisan --version', actual: 'Laravel Framework 12.74.0'}
+  syntax: {command: 'php -l', passed: 9, failed: 0}
+  http_probes:
+    - {server: artisan, method: GET, path: /up, status: 200}
+    - {server: artisan, method: GET, path: /site/site.css, status: 200, content_type: text/css}
+    - {server: artisan, method: GET, path: /, accept: text/html, status: 404}
+    - {server: artisan, method: GET, path: /admin/publikasi, accept: application/json, status: 404}
+    - {server: preview, method: GET, path: /, status: 200}
+    - {server: preview, method: GET, path: /admin/publikasi/buat, status: 200}
+    - {server: preview, method: POST, path: /admin/publikasi, status: 501}
+  hash_comparison: {algorithm: SHA-256, unchanged: 80}
+  environment_setup_T006:
+    local: {session: file, cache: file, database: sman9takalar_dev}
+    testing: {session: array, cache: array, database: sman9takalar_test}
+    verified: [distinct_keys, encryption_round_trip, session_round_trip, cache_round_trip, demo_off, git_exclusions, original_db_settings_and_acl]
+  web_foundation_T007:
+    named_routes: {public: 10, admin: 12, teacher: 13}
+    phpunit: {tests: 3, assertions: 34, failed: 0, repeated_with_route_cache: true}
+    http_servers: [artisan_serve, local_apache_2.4]
+    http_checks: {guest_panel: 302, login_form: 200, missing_csrf: 419, valid_csrf_login_unavailable: 503, teacher_css: 200, unknown_public_item: 404}
+    preview: {home: 200, save_draft: 501}
+    private_env_files_unchanged: true
+  test_harness_T008:
+    phpunit: {command: 'vendor\bin\phpunit', tests: 4, assertions: 41, exit_code: 0}
+    rejected_during_bootstrap: [development_database, development_user, alternate_host, db_url_override, missing_testing_environment]
+    artisan_routes_including_health: 36
+    live_http: {health: 200, school_profile: 200}
+    fixture_files_loaded_in_smoke_test: 0
+    database_migrated_or_reset: false
+  users_T009:
+    mysql_version: '8.4.3'
+    migrated: [sman9takalar_test, sman9takalar_dev]
+    verified: [unique_email_in_mysql, password_hashed_on_create_and_update, restricted_publication_gate, no_attendance_grant, no_public_registration]
+    user_model_tests: {tests: 3, assertions: 14, failed: 0}
+    full_suite: {tests: 7, assertions: 55, exit_code: 0}
+    remaining_users: {testing: 0, development: 0}
+  publications_schema_T010:
+    mysql_version: '8.4.3'
+    migration_status: {sman9takalar_test: Ran, sman9takalar_dev: Ran}
+    verified: [fresh_install, migrate_noop, isolated_rollback_and_reapply, author_foreign_key, restrict_author_deletion, unique_type_slug, nullable_fields, enum_domains]
+    schema_tests: {tests: 6, assertions: 10, failed: 0}
+    full_suite: {tests: 13, assertions: 65, exit_code: 0}
+    remaining_publications: {testing: 0, development: 0}
+  publication_model_T011:
+    verified: [author_relations, nullable_date_casts, mass_assignment_allowlist, default_draft, slug_unique_per_type]
+    model_tests: {tests: 4, assertions: 23, failed: 0}
+    full_suite: {tests: 17, assertions: 88, exit_code: 0}
+    remaining_test_rows: {users: 0, publications: 0}
+  operator_setup_T012:
+    verified: [hidden_password_without_echo_fallback, noninteractive_refused, repeated_setup_unchanged, nonoperator_not_promoted, default_seeder_empty, demo_requires_operator_and_opt_in, demo_edits_preserved]
+    feature_tests: {tests: 10, assertions: 53, failed: 0}
+    full_suite: {tests: 27, assertions: 141, exit_code: 0}
+    remaining_test_rows: {users: 0, publications: 0}
+  operator_login_T013:
+    verified: [web_session_authentication, publication_gate_before_login, session_id_and_csrf_rotation, generic_failure, email_only_old_input, guest_redirect, rate_limit_and_expiry]
+    feature_tests: {tests: 7, assertions: 85, failed: 0}
+    full_suite: {tests: 34, assertions: 226, exit_code: 0}
+    live_http: {login_form: 200, missing_csrf: 419, successful_login_redirect: 302, protected_panel_placeholder: 503}
+    remaining_test_rows: {users: 0, publications: 0}
+  publication_access_T014:
+    protected_routes: 9
+    verified: [web_session_and_gate, guest_login_redirect, guest_json_401, nonoperator_403, no_private_data_on_denial, denied_writes_unchanged, operator_from_session, revocation_on_next_request]
+    feature_tests: {tests: 4, assertions: 242, failed: 0}
+    full_suite: {tests: 38, assertions: 468, exit_code: 0}
+    live_http: {guest_redirect: 302, missing_csrf: 419, operator_panel_placeholder: 503, revoked_get_and_post: 403}
+    remaining_test_rows: {users: 0, publications: 0}
+  operator_logout_T015:
+    verified: [web_guard_logout, previous_session_destroyed, session_data_cleared, csrf_rotated, logout_after_permission_revocation]
+    feature_tests: {tests: 4, assertions: 43, failed: 0}
+    full_suite: {tests: 42, assertions: 511, exit_code: 0}
+    chrome_two_tabs: {get_logout: 405, missing_logout_token: 419, invalid_publication_token: 419, logout_click: 302, stale_form: 419, panel_revisit: 302}
+    remaining_test_rows: {users: 0, publications: 0}
+  admin_access_T016:
+    verified: [public_profile_without_login, guest_read_and_create_denied, operator_session_from_response_cookie, logout_blocks_read_and_delete, revoked_session_read_and_publish_denied, nonoperator_login_denied, incorrect_password_denied, throttle_and_recovery, draft_unchanged_in_mysql]
+    feature_tests: {tests: 4, assertions: 123, failed: 0, repeated_with_random_seed: 16}
+    full_suite: {tests: 46, assertions: 634, exit_code: 0}
+    remaining_test_rows: {users: 0, publications: 0}
+  admin_publication_pages_T017:
+    verified: [mysql_empty_list, type_and_status_filters, preserved_pagination_query, stable_updated_at_and_id_order, default_announcement, edit_and_confirmation_read_only, missing_id_404, invalid_filters_422]
+    feature_tests: {tests: 6, assertions: 76, failed: 0}
+    full_suite: {tests: 52, assertions: 712, exit_code: 0}
+    chrome_without_javascript: {total: 17, filtered: 16, page_one: 15, page_two: 1, missing_edit: 404, missing_confirmation: 404, create_post: 503, unchanged_rows: 17}
+    remaining_test_rows: {users: 0, publications: 0}
+  publication_store_T018:
+    verified: [explicit_status_in_form, event_date_and_optional_location, non_event_fields_ignored, session_author, server_generated_slug_and_time, per_type_slug_retry, safe_old_input, no_success_or_row_on_write_failure]
+    feature_tests: {tests: 15, assertions: 121, failed: 0}
+    full_suite: {tests: 67, assertions: 833, exit_code: 0}
+    chrome_without_javascript: {rows_after_invalid_event: 0, corrected_event: published, announcement: draft}
+    simultaneous_mysql_inserts: {connections: 2, same_initial_slug: true, rows_saved: 2, distinct_slugs: 2}
+    remaining_test_rows: {users: 0, publications: 0}
+  publication_update_T019:
+    verified: [content_edit_preserves_metadata, event_validation_uses_stored_type, safe_old_input, no_change_on_validation_or_write_failure, missing_id_404, repeated_publish_and_withdraw_noop, new_time_on_republish]
+    feature_tests: {tests: 7, assertions: 74, failed: 0}
+    full_suite: {tests: 74, assertions: 907, exit_code: 0}
+    chrome_two_tabs: {database_checkpoints: 7, publication_rows: 1, same_id_and_slug: true, stale_publish_preserved_time: true}
+    remaining_test_rows: {users: 0, publications: 0}
+  publication_workflow_T020:
+    verified: [draft_and_direct_publish, same_type_slug_collision, edit_publish_withdraw, mysql_matches_admin_list, cancel_does_not_write, delete_by_route_id, stale_delete_404, rollback_without_success_flash]
+    feature_tests: {tests: 3, assertions: 142, failed: 0}
+    full_suite: {tests: 77, assertions: 1049, exit_code: 0}
+    chrome_delete: {dialog_cancel_and_escape_unchanged: true, no_js_cancel_unchanged: true, missing_csrf: 419, dialog_confirm: 302, stale_confirm: 404, no_js_confirm: 302, remaining_comparison_rows: 1}
+    remaining_test_rows: {users: 0, publications: 0}
+  public_announcements_T021:
+    verified: [anonymous_access, only_published_of_type, pagination, deterministic_publication_order, type_and_slug_lookup, escaped_body, at_most_three_other_announcements]
+    feature_tests: {tests: 3, assertions: 48, failed: 0}
+    full_suite: {tests: 80, assertions: 1097, exit_code: 0}
+    chrome_guest_without_javascript: {empty_list: 200, visible_before_withdrawal: 5, visible_after_withdrawal: 4, published_detail: 200, draft_detail: 404, withdrawn_detail: 404, same_slug_news_not_substituted: true}
+    remaining_test_rows: {users: 0, publications: 0}
+  public_home_T022:
+    verified: [anonymous_home_200, three_empty_collections, three_published_items_per_type_at_most, latest_published_then_id, makassar_midnight_boundary, event_date_and_id_ascending]
+    feature_tests: {tests: 4, assertions: 54, failed: 0}
+    full_suite: {tests: 84, assertions: 1151, exit_code: 0}
+    chrome_separate_operator_and_guest: {guest_javascript: false, home_and_list_after_publish: visible, home_and_list_after_withdraw: hidden, news_grid_items: 2, past_event_excluded: true}
+    remaining_test_rows: {users: 0, publications: 0}
+  public_access_T023:
+    verified: [guest_reads_published_title_and_body, draft_hidden_from_list_and_related_links, branded_404_without_private_content, news_and_event_same_slug_not_substituted, previously_read_url_404_after_delete, deleted_item_absent_from_home_list_and_related]
+    feature_tests: {tests: 4, assertions: 101, failed: 0, repeated_with_random_seed: 23}
+    full_suite: {tests: 88, assertions: 1252, exit_code: 0}
+    remaining_test_rows: {users: 0, publications: 0}
+  local_rehearsal_T024:
+    evidence: demo-T024.md
+    environment: {server: artisan, browser: chrome, isolated_sessions: 2, database: sman9takalar_test, staging: false}
+    publication: {id: 1560, slug: demo-jadwal-layanan-perpustakaan, first_published_at_wita: '2026-12-02 18:17:36', republished_at_wita: '2026-12-02 18:17:45'}
+    restart: {http_pid_before: 6336, http_pid_after: 14824, port_refused_while_offline: true, mysql_pid: 11608, same_mysql_connection: true, all_columns_unchanged: true, reseeded: false}
+    guest_detail_http: {draft: 404, published: 200, after_restart: 200, after_edit: 200, withdrawn: 404, republished: 200, cancel_delete: 200, deleted: 404}
+    protected_panel_after_logout: 302
+    full_suite: {tests: 88, assertions: 1252, exit_code: 0}
+    remaining_test_rows: {users: 0, publications: 0}
+  public_news_T025:
+    verified: [published_news_only, newest_first_with_id_tiebreak, pagination, same_type_related_items, escaped_text, separate_detail_for_shared_slug, admin_news_lifecycle]
+    feature_tests: {tests: 3, assertions: 109, failed: 0}
+    full_suite: {tests: 91, assertions: 1361, exit_code: 0}
+    chrome_two_sessions: {news_detail_http: [404, 200, 200, 404, 200, 404], same_slug_announcement_remained_200: true, home_and_news_list_links_verified: true}
+    remaining_test_rows: {users: 0, publications: 0}
+  public_agenda_T026:
+    verified: [wita_midnight_rollover, event_date_then_id_ascending, upcoming_only_on_home_list_and_related, published_past_detail_200, missing_draft_or_wrong_type_404, pagination, event_fields_validation]
+    feature_tests: {tests: 3, assertions: 47, failed: 0}
+    related_regression: {suites: [HomePageTest, PublicationStoreTest, PublicationUpdateTest], tests: 26, assertions: 249, exit_code: 0}
+    full_suite_run: false
+    remaining_test_rows: {users: 0, publications: 0}
+  public_static_T027:
+    targeted_tests: {suites: [StaticSchoolPagesTest, HomePageTest], tests: 6, assertions: 81, exit_code: 0}
+    chrome_actual: {widths: [1440, 390], contents: [empty, one_per_type, above_limit], max_per_type: 3, news_grid_max: 2}
+  integration_T028:
+    artisan_mysql_no_js: {filtered_total: 16, page_one: 15, page_two: 1, filters_retained: true, invalid_post_no_changes: true, public_url_and_published_at_preserved: true}
+    preview_script_exit_codes: {admin_ui.py: 0, public_ui.py: 0, teacher_ui.py: 0, parallax_ui.py: 0}
+    remaining_test_rows: {users: 0, publications: 0}
+    joint_review_with_yahya: pending
+notes: T027 lulus lokal. Bukti aplikasi nyata dan preview T028 terpisah di integrasi-T028.md; verifikasi bersama Yahya dan staging belum dijalankan.
