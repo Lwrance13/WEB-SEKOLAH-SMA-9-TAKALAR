@@ -76,7 +76,7 @@ Gunakan database relasional yang persisten dan buat skemanya lewat migration. Gu
 
 | Orang | Tugas | Hasil tahap pertama |
 | --- | --- | --- |
-| Muh Arfan Maulana | Desain UI/UX | Rancangan situs publik dan panel admin untuk HP dan laptop, serta prototipe alur Pengumuman. |
+| Muh Arfan Maulana | Desain UI/UX admin dan guru saja | Rancangan dashboard/panel admin dan portal guru untuk HP/laptop, termasuk login, publikasi, jadwal, absensi, rekap dan pratinjau notifikasi sesuai fitur frontend yang ada. Tidak mendesain halaman publik atau mengerjakan kode/backend. |
 | Muh Yahya | Seluruh frontend (publik dan admin) | Navigasi, semua halaman publik, daftar/detail publikasi, login, daftar konten, form tambah/edit, dan konfirmasi hapus dalam Blade. |
 | Khaidir | Backend dan database | Migration, penyiapan akun admin, login dan hak akses, validasi server, penyimpanan konten, serta pengambilan data publik. |
 | Nur Syahlan Ruslan | Deployment | Server demo, konfigurasi lingkungan, pemasangan versi teruji, dan prosedur pemulihan setelah integrasi. |

@@ -4,7 +4,7 @@ Repositori kerja tim. **Frontend publik dan panel admin sudah berupa Laravel Bla
 
 | Anggota | Tanggung jawab |
 | --- | --- |
-| Muh Arfan Maulana | UI/UX publik dan admin, HP/laptop |
+| Muh Arfan Maulana | UI/UX hanya dashboard/panel admin dan guru, HP/laptop; bukan halaman publik |
 | Muh Yahya | Seluruh frontend: publik dan panel admin |
 | Khaidir | Backend, autentikasi, validasi server, migration, MySQL |
 | Nur Syahlan Ruslan | Deployment setelah integrasi |
@@ -27,7 +27,7 @@ php -S 127.0.0.1:8793 -t public tools\preview.php
 
 **Tidak perlu akun atau MySQL untuk melihat pratinjau.** Gunakan tautan di bilah kuning panel untuk berpindah layar. Tombol login/simpan/terbit/tarik/hapus/logout merespons HTTP 501 karena backend belum tersambung; tidak ada penyimpanan palsu. Jangan deploy server pratinjau.
 
-Perluasan absensi menampilkan jadwal per mata pelajaran, kelas/siswa fiktif, Hadir/Izin/Sakit/Alpa, koreksi, rekap harian/bulanan dan pratinjau pesan wali. Ekspor resmi serta pengiriman notifikasi belum aktif (HTTP 501). Jangan memasukkan data siswa asli. Modul ini milik frontend Yahya; backend dan hak akses menjadi pekerjaan Khaidir. Panduan PDF tetap berfokus pada demo publikasi awal; kontrak perluasan ada di [PRD bagian 9](PRD.md#9-perluasan-portal-guru-dan-absensi-siswa) dan [README portal](portal/README.md#kontrak-portal-guru-dan-absensi).
+Perluasan absensi menampilkan jadwal per mata pelajaran, kelas/siswa fiktif, Hadir/Izin/Sakit/Alpa, koreksi, rekap harian/bulanan dan pratinjau pesan wali. Ekspor resmi serta pengiriman notifikasi belum aktif (HTTP 501). Jangan memasukkan data siswa asli. Modul ini milik frontend Yahya; backend dan hak akses menjadi pekerjaan Khaidir. Panduan PDF memuat langkah UI/UX Arfan di halaman 4 dan checklist layar admin/guru di halaman 9–10. Kontrak perluasan ada di [PRD bagian 9](PRD.md#9-perluasan-portal-guru-dan-absensi-siswa) dan [README portal](portal/README.md#kontrak-portal-guru-dan-absensi).
 
 ## Melanjutkan pekerjaan Khaidir
 
