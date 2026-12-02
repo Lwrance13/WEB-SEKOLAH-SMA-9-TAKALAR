@@ -1,0 +1,143 @@
+metadata:
+  source_tasks: ../plan.md
+  scope: T005-T028
+tasks:
+  - task_id: T005
+    status: completed
+    upstream_trace: {plan_item: '2', requirements: [REQ-001]}
+    entry_points: [portal/artisan, portal/bootstrap/app.php, portal/public/index.php]
+    verification: ../batch-report.yaml
+  - task_id: T006
+    status: completed
+    upstream_trace: {plan_item: '2', requirements: [REQ-001]}
+    template: portal/.env.example
+    verification: ../batch-report.yaml
+  - task_id: T007
+    status: completed
+    upstream_trace: {plan_item: '2', requirements: [REQ-001]}
+    routes: portal/routes/web.php
+    test: portal/tests/Feature/WebNavigationTest.php
+    verification: ../batch-report.yaml
+  - task_id: T008
+    status: completed
+    upstream_trace: {plan_item: '2', requirements: [REQ-001]}
+    config: portal/phpunit.xml
+    test: portal/tests/Feature/ApplicationSmokeTest.php
+    verification: ../batch-report.yaml
+  - task_id: T009
+    status: completed
+    upstream_trace: {plan_item: '3', requirements: [REQ-002]}
+    migration: portal/database/migrations/2026_12_02_000001_create_users_table.php
+    model: portal/app/Models/User.php
+    test: portal/tests/Feature/UserModelTest.php
+    verification: ../batch-report.yaml
+  - task_id: T010
+    status: completed
+    upstream_trace: {plan_item: '3', requirements: [REQ-002]}
+    migration: portal/database/migrations/2026_12_02_000002_create_publications_table.php
+    test: portal/tests/Feature/PublicationSchemaTest.php
+    verification: ../batch-report.yaml
+  - task_id: T011
+    status: completed
+    upstream_trace: {plan_item: '3', requirements: [REQ-002]}
+    models: [portal/app/Models/Publication.php, portal/app/Models/User.php]
+    test: portal/tests/Feature/PublicationModelTest.php
+    verification: ../batch-report.yaml
+  - task_id: T012
+    status: completed
+    upstream_trace: {plan_item: '3', requirements: [REQ-002]}
+    command: portal/app/Console/Commands/CreateOperator.php
+    seeder: portal/database/seeders/DemoSeeder.php
+    tests: [portal/tests/Feature/OperatorSetupTest.php, portal/tests/Feature/DemoSeederTest.php]
+    verification: ../batch-report.yaml
+  - task_id: T013
+    status: completed
+    upstream_trace: {plan_item: '4', requirements: [REQ-003]}
+    controller: portal/app/Http/Controllers/Admin/SessionController.php
+    test: portal/tests/Feature/AdminLoginTest.php
+    verification: ../batch-report.yaml
+  - task_id: T014
+    status: completed
+    upstream_trace: {plan_item: '4', requirements: [REQ-003]}
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    test: portal/tests/Feature/PublicationAccessTest.php
+    verification: ../batch-report.yaml
+  - task_id: T015
+    status: completed
+    upstream_trace: {plan_item: '4', requirements: [REQ-003]}
+    controller: portal/app/Http/Controllers/Admin/SessionController.php
+    test: portal/tests/Feature/AdminLogoutTest.php
+    verification: ../batch-report.yaml
+  - task_id: T016
+    status: completed
+    upstream_trace: {plan_item: '4', requirements: [REQ-003]}
+    test: portal/tests/Feature/AdminAccessTest.php
+    verification: ../batch-report.yaml
+  - task_id: T017
+    status: completed
+    upstream_trace: {plan_item: '5', requirements: [REQ-003, REQ-004]}
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    test: portal/tests/Feature/AdminPublicationPagesTest.php
+    verification: ../batch-report.yaml
+  - task_id: T018
+    status: completed
+    upstream_trace: {plan_item: '5', requirements: [REQ-003, REQ-004]}
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    action: portal/app/Actions/CreatePublication.php
+    test: portal/tests/Feature/PublicationStoreTest.php
+    verification: ../batch-report.yaml
+  - task_id: T019
+    status: completed
+    upstream_trace: {plan_item: '5', requirements: [REQ-003, REQ-004]}
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    test: portal/tests/Feature/PublicationUpdateTest.php
+    verification: ../batch-report.yaml
+  - task_id: T020
+    status: completed
+    upstream_trace: {plan_item: '5', requirements: [REQ-003, REQ-004]}
+    controller: portal/app/Http/Controllers/Admin/PublicationController.php
+    test: portal/tests/Feature/PublicationWorkflowTest.php
+    verification: ../batch-report.yaml
+  - task_id: T021
+    status: completed
+    upstream_trace: {plan_item: '6', requirements: [REQ-004, REQ-005]}
+    controller: portal/app/Http/Controllers/AnnouncementController.php
+    test: portal/tests/Feature/AnnouncementPagesTest.php
+    verification: ../batch-report.yaml
+  - task_id: T022
+    status: completed
+    upstream_trace: {plan_item: '6', requirements: [REQ-004, REQ-005]}
+    controller: portal/app/Http/Controllers/HomeController.php
+    test: portal/tests/Feature/HomePageTest.php
+    verification: ../batch-report.yaml
+  - task_id: T023
+    status: completed
+    upstream_trace: {plan_item: '6', requirements: [REQ-004, REQ-005]}
+    test: portal/tests/Feature/PublicPublicationTest.php
+    verification: ../batch-report.yaml
+  - task_id: T024
+    status: completed
+    upstream_trace: {plan_item: '6', requirements: [REQ-002, REQ-004, REQ-005]}
+    evidence: ../demo-T024.md
+    verification: ../batch-report.yaml
+  - task_id: T025
+    status: completed
+    upstream_trace: {plan_item: '7', requirements: [REQ-005]}
+    controller: portal/app/Http/Controllers/NewsController.php
+    test: portal/tests/Feature/NewsPublicationTest.php
+    verification: ../batch-report.yaml
+  - task_id: T026
+    status: completed
+    upstream_trace: {plan_item: '7', requirements: [REQ-005]}
+    controller: portal/app/Http/Controllers/AgendaController.php
+    test: portal/tests/Feature/AgendaPublicationTest.php
+    verification: ../batch-report.yaml
+  - task_id: T027
+    status: completed
+    upstream_trace: {plan_item: '7', requirements: [REQ-005]}
+    test: portal/tests/Feature/StaticSchoolPagesTest.php
+    verification: ../integrasi-T028.md
+  - task_id: T028
+    status: pending_joint_review
+    upstream_trace: {plan_item: '7', requirements: [REQ-006]}
+    verification: ../integrasi-T028.md

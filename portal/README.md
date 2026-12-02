@@ -12,12 +12,103 @@ Pada lebar PC (>900 px), banner memakai foto sekolah penuh dengan teks di tengah
 
 Visi dan delapan misi pada Profil ditranskripsi dari foto papan sekolah yang diberikan tim (`WhatsApp Image 2026-11-28 at 02.41.56.jpeg`), disimpan pada `site.vision` (teks) dan `site.missions` (daftar teks). Informasi lain yang belum diterima tetap menunggu konfirmasi.
 
-**Ini paket frontend, bukan aplikasi Laravel lengkap.** Belum ada `artisan`, entry point produksi, controller, model, migration, login sungguhan, atau database. Pratinjau merender Blade asli memakai Laravel yang sudah tercantum di Composer, tetapi memakai fixture baca-saja. Tidak menggunakan `sessionStorage` untuk meniru penyimpanan.
+Di branch `backend/khaidir`, **operator bisa membuat, mengedit, menerbitkan, menarik, dan menghapus publikasi di MySQL**. Semua rute pengelolaan memeriksa sesi web dan izin operator. Pengunjung tanpa login bisa membaca Pengumuman, Berita, dan Agenda terbit dari Beranda atau dari `/pengumuman`, `/berita`, dan `/agenda`. Login guru belum terhubung. Pratinjau Yahya tetap terpisah dan memakai fixture baca-saja.
 
 - **Arfan (UI/UX admin/guru saja):** rancang dan tinjau login, navigasi, publikasi admin, jadwal, kelas/siswa, absensi/koreksi, rekap, dan pratinjau notifikasi guru pada HP/laptop sesuai frontend yang ada. Tidak mendesain publik atau membuat backend. Langkah dan checklist ada di panduan tim halaman 4, 9–10.
 - **Yahya (seluruh frontend):** miliki view publik/admin/guru, layout/component, aset `public/site`, `public/admin`, `public/guru`, serta uji antarmuka.
 - **Khaidir (backend/database):** integrasikan Blade ke aplikasi Laravel, lengkapi kontrak di bawah, autentikasi, CSRF, validasi, dan MySQL.
 - **Syahlan (deployment):** pasang aplikasi lengkap setelah integrasi; jangan menerbitkan server atau fixture pratinjau.
+
+## Menyiapkan backend dari clone bersih (Windows/Laragon)
+
+### 1. Ambil versi yang berisi aplikasi Laravel
+
+Minta **branch atau SHA commit backend yang sudah dibagikan** oleh Khaidir. Saat T029 ditulis, `backend/khaidir` masih lokal, dan commit dasarnya (`8228ffd`) sama dengan `frontend/yahya`: commit itu punya `composer.lock`, tetapi tidak punya `portal/artisan`. Clone frontend cukup untuk pratinjau, bukan untuk langkah di bawah. Jika commit backend belum tersedia, berhenti di sini; jangan menyalin `.env` atau `vendor` dari laptop lain.
+
+Setelah `backend/khaidir` tersedia di origin, buka PowerShell di folder induk yang kosong:
+
+```powershell
+git clone --branch backend/khaidir https://github.com/Lwrance13/WEB-SEKOLAH-SMA-9-TAKALAR.git portal-tim
+```
+
+Lanjutkan hanya jika clone berhasil. Jika tim membagikan SHA pada branch lain, clone branch yang memuat SHA tersebut ke `portal-tim`, lalu di dalam clone jalankan `git switch --detach SHA_BACKEND` (ganti `SHA_BACKEND` dengan SHA dari tim). Dari **akar clone**, cocokkan `git rev-parse HEAD` dengan revisi serah terima dan periksa isi commit, bukan hanya nama branch:
+
+```powershell
+git rev-parse HEAD
+foreach ($p in 'artisan','bootstrap/app.php','routes/web.php','app/Console/Commands/CreateOperator.php','composer.lock','.env.example','.env.testing.example','phpunit.xml','tests/TestCase.php') {
+	git cat-file -e "HEAD:portal/$p"
+	if ($LASTEXITCODE -ne 0) { throw "Commit ini tidak memuat portal/$p. Minta revisi backend." }
+}
+Set-Location portal
+```
+
+### 2. Periksa PHP dan pasang dependensi dari lockfile
+
+Gunakan PowerShell dengan PATH Laragon (misalnya buka Terminal Laragon, lalu ketik `powershell`). Siapkan PHP CLI sesuai `composer.json` (`^8.2`; PHP 8.3 cocok dengan lockfile ini), Composer 2, dan MySQL lokal (misalnya MySQL 8.4 di Laragon). Mulai layanan **MySQL**; Apache tidak diperlukan untuk `artisan serve`.
+
+```powershell
+where.exe php
+php -v
+php --ini
+php -m
+composer --version
+composer check-platform-reqs --lock
+```
+
+Cocokkan PHP pada keluaran Composer dengan PHP CLI Laragon. Pastikan `pdo_mysql` aktif; periksa juga `mbstring`, `openssl`, `fileinfo`, `dom`, `xml` dan `xmlwriter` untuk Laravel/PHPUnit. Jika pemeriksaan gagal, aktifkan ekstensi yang dilaporkan pada `php.ini` CLI yang ditunjukkan `php --ini`, lalu ulangi. Dari `portal/`, jalankan `composer install` **termasuk dependensi dev**, lalu `composer check-platform-reqs`. Jangan memperbarui lockfile atau melewati pemeriksaan platform. PHP harus bisa menulis ke `storage/` dan `bootstrap/cache/`.
+
+### 3. Pisahkan database pengembangan dan tes
+
+Untuk pemasangan baru, buka pengelola MySQL Laragon sebagai administrator **lokal**. Buat dua skema **kosong** (`utf8mb4`) dan dua akun TCP lokal dengan sandi berbeda. Jika nama sudah dipakai, berhenti dan cek pemilik serta isinya; jangan mengosongkan skema atau mengubah hak akun lama.
+
+| Tujuan | Skema | Akun MySQL di `127.0.0.1` | Berkas lokal |
+| --- | --- | --- | --- |
+| Pengembangan dan login operator | `sman9takalar_dev` | `sman9_dev` | `.env` |
+| Migration dan PHPUnit untuk tes | `sman9takalar_test` | `sman9_test` | `.env.testing` |
+
+Beri tiap akun hak **hanya pada skema di barisnya**: `SELECT`, `INSERT`, `UPDATE`, `DELETE` untuk data; `CREATE`, `ALTER`, `INDEX`, `REFERENCES` untuk migration, indeks dan foreign key. Jangan beri hak global, `DROP`, `GRANT OPTION`, atau akses ke skema pasangannya. Saat mengatur izin tingkat skema, pastikan `_` pada nama skema diperlakukan sebagai karakter literal, bukan pola. Jangan gunakan akun admin MySQL sebagai akun aplikasi.
+
+Sebelum migration, masuk lewat klien MySQL sebagai **masing-masing akun** pada `127.0.0.1:3306`. Pilih skemanya, lalu periksa `SELECT DATABASE(), CURRENT_USER();`, `SHOW TABLES;` (kosong pada setup baru) dan `SHOW GRANTS;`. Memilih skema pasangan harus ditolak. Jika tidak, perbaiki isolasi sebelum melanjutkan.
+
+### 4. Isi konfigurasi lokal dan buat kunci sekali
+
+Dari `portal/`, salin template **hanya bila berkas tujuan belum ada**:
+
+```powershell
+if (-not (Test-Path -LiteralPath '.env')) { Copy-Item -LiteralPath '.env.example' -Destination '.env' }
+if (-not (Test-Path -LiteralPath '.env.testing')) { Copy-Item -LiteralPath '.env.testing.example' -Destination '.env.testing' }
+```
+
+Isi `DB_PASSWORD` langsung di masing-masing berkas privat sesuai akun pada tabel. Pertahankan `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, dan `SITE_DEMO=false`. Di dev gunakan `APP_ENV=local`, sesi/cache `file`; di tes gunakan `APP_ENV=testing`, sesi/cache `array`. Antrean keduanya `sync`. Jangan salin `.env` dev ke `.env.testing` atau bagikan kunci dan sandi.
+
+Pastikan terminal tidak menimpa konfigurasi berkas melalui `APP_ENV`, `APP_KEY`, `DB_URL`, `DB_*` atau variabel cache/koneksi lain. Gunakan clone lokal tanpa cache konfigurasi. Jika ada cache lama, jalankan `php artisan config:clear` pada clone lokal sebelum meneruskan. **Hanya jika berkas baru dibuat dan baris `APP_KEY=` masih kosong**, jalankan `php artisan key:generate` untuk `.env`, atau `php artisan key:generate --env=testing` untuk `.env.testing`. Lakukan pemeriksaan ini terpisah untuk tiap berkas; jangan buat ulang kunci yang sudah ada.
+
+### 5. Migrasikan dev dan buat operator pertama
+
+1. Pastikan `.env` menunjuk ke `sman9takalar_dev` sebagai `sman9_dev`. Jalankan `php artisan migrate`, lalu `php artisan migrate:status`. Kedua migration (`create_users_table` dan `create_publications_table`) harus berstatus `Ran`; tidak perlu seeder untuk memulai.
+2. Jalankan **`php artisan operator:create`** di terminal interaktif. Isi email dan nama operator. Ketik sandi **langsung di prompt tersembunyi** dan ulangi; minimal 12 karakter, maksimal 72 byte. Jangan taruh sandi operator di argumen, `.env`, Git, tangkapan layar, atau chat. Perintah tidak mengubah nama/sandi operator yang sudah ada dan tidak menaikkan hak pengguna nonoperator.
+
+### 6. Jalankan tes backend pada skema tes saja
+
+Periksa lagi pasangan `sman9takalar_test` / `sman9_test` di `.env.testing`. **Migration Artisan tidak dilindungi guard PHPUnit**: jangan lanjut jika ada override, `DB_URL`, socket, atau koneksi baca/tulis alternatif. Dari `portal/`, jalankan berurutan dan berhenti jika satu langkah gagal:
+
+```powershell
+php artisan migrate --env=testing
+php artisan migrate:status --env=testing
+php vendor/bin/phpunit
+```
+
+Pastikan kedua migration berstatus `Ran` pada skema **tes** sebelum menjalankan PHPUnit. Suite memakai `phpunit.xml` dan `Tests\TestCase` untuk menolak konfigurasi yang salah; tes yang menulis data memakai transaksi. Tidak perlu server web, operator nyata, atau data demo. Jika guard menolak, periksa konfigurasi tes, bukan menonaktifkan guard. Lihat [petunjuk tes backend](tests/README.md).
+
+## Mencoba alur operator di aplikasi nyata
+
+1. Untuk mencoba login sungguhan, jalankan `php artisan serve`, lalu buka `/admin/login` pada alamat yang dicetak Artisan (bukan server pratinjau). Operator mendapat sesi baru dan diarahkan ke `/admin/publikasi`. Daftar menampilkan 15 konten per halaman, dari yang terakhir diperbarui; filter jenis dan status tetap aktif ketika pindah halaman. **Tambah konten** tanpa pilihan jenis membuka form Pengumuman. **Ubah** dan **konfirmasi hapus** membaca ID dari MySQL; ID yang tidak ada memberi 404. Membuka form tidak mengubah data. Tamu diarahkan ke login (JSON: 401); akun tanpa izin mendapat 403. Akun nonoperator, email tak dikenal dan sandi salah mendapat pesan yang sama pada form login. Setelah enam kiriman form dari satu IP dalam satu menit, percobaan berikutnya mendapat 429 hingga batas waktu berakhir.
+2. Untuk membuat konten, isi **Jenis**, **Judul**, dan **Isi**. Khusus Agenda, isi **Tanggal kegiatan**; lokasi opsional. Klik **Simpan draf** atau **Terbitkan**. Setelah berhasil, daftar menampilkan judul dan status baru. Draf belum punya waktu terbit; untuk konten langsung terbit, server mengisi waktu saat penyimpanan. Judul sama pada jenis yang sama tidak menimpa konten lama. Jika form ditolak, periksa pesan di form lalu kirim kembali; tidak ada publikasi baru.
+3. Pilih **Ubah**, lalu **Simpan perubahan** untuk menyimpan judul, isi, atau detail Agenda. ID, tautan, penulis, status, dan waktu terbit tetap. **Terbitkan** mengisi waktu terbit saat draf berubah menjadi terbit. **Tarik ke draf** mengosongkannya. Kedua tombol itu tidak menyimpan isian edit dan mengulangi tindakan yang sama tidak mengganti waktu terbit. Jika draf yang sudah ditarik diterbitkan lagi, server mencatat waktu terbit baru pada ID dan tautan yang sama.
+4. Pilih **Hapus** dan periksa judul pada konfirmasi. Dengan JavaScript, konfirmasi muncul sebagai dialog; tanpa JavaScript, terbuka halaman konfirmasi. **Batal** tidak mengubah apa pun. Menekan **Hapus** pada konfirmasi menghapus permanen publikasi dengan ID tersebut dan mengembalikan operator ke daftar. Jika operator lain sudah menghapusnya, permintaan berikutnya mendapat 404; tidak ada konten lain yang ikut terhapus.
+5. Pilih **Keluar** di menu panel. Aplikasi mengakhiri sesi dan mengarahkan kembali ke form login. Buka kembali `/admin/publikasi` dari browser yang sama: operator harus masuk lagi. Membuka `/admin/logout` lewat bilah alamat tidak mengeluarkan pengguna karena logout hanya menerima POST dengan token CSRF yang valid.
+
+**Opsional: data latihan.** Hanya pada database khusus latihan di lingkungan `APP_ENV=local` atau `demo`, aktifkan `SITE_DEMO=true` dan pastikan konfigurasi aktif sudah memuat nilai tersebut. Setelah operator tersedia, jalankan `php artisan db:seed --class=DemoSeeder`. Seeder memakai operator dengan ID terkecil sebagai penulis satu draf `[DEMO]`, tidak membuat akun, dan tidak menimpa isi jika dijalankan kembali. `php artisan db:seed` tanpa nama kelas tidak mengisi data apa pun. Di staging atau produksi, `DemoSeeder` ditolak, termasuk dengan `--force`. Mengembalikan `SITE_DEMO=false` **tidak menghapus** data yang sudah tersimpan.
 
 ## Menjalankan pratinjau di laptop Yahya
 
@@ -66,6 +157,14 @@ Semua halaman publik memakai GET tanpa login:
 | `/agenda/{slug}` | `public.agenda.show` | View detail yang sama |
 
 `$daftar` adalah `LengthAwarePaginator`; `$lainnya` koleksi maksimal tiga item sejenis selain item aktif. Beranda menerima koleksi maksimal tiga per jenis; grid Berita terbaru memakai dua teratas. Kirim koleksi kosong bila tidak ada publikasi, jangan menggantinya dengan fixture.
+
+**Uji Beranda di aplikasi nyata (T022):** buka `/` dan `/pengumuman` tanpa login. Terbitkan satu Pengumuman baru di panel operator lalu muat ulang kedua halaman: judul dan tautannya muncul di keduanya. Setelah **Tarik ke draf**, muat ulang lagi: keduanya tidak lagi menampilkannya. Agenda hari ini tetap masuk ringkasan sampai tanggal berganti di Makassar; bila tidak ada konten yang memenuhi syarat, bagian terkait menampilkan pesan kosong.
+
+**Uji Pengumuman di aplikasi nyata (T021):** buka `/pengumuman` di jendela privat tanpa login. Daftar memuat 10 pengumuman terbit per halaman, yang terbaru lebih dahulu. Buka salah satu judul untuk membaca isi dan paling banyak tiga pengumuman lain. Setelah operator menarik konten ke draf, muat ulang: judul hilang dari daftar dan rekomendasi, serta URL detail yang sama menjawab 404. Berita dan Agenda dengan slug yang sama bukan pengganti Pengumuman tersebut.
+
+**Uji Berita (T025):** buat satu Pengumuman dan satu Berita dengan judul sama tetapi isi berbeda. Setelah keduanya terbit, buka `/pengumuman/{slug}` dan `/berita/{slug}` tanpa login: masing-masing harus menampilkan isi sesuai jenis. `/berita` menampilkan 10 berita terbit per halaman; bagian **Berita lainnya** hanya memuat berita terbit selain berita yang sedang dibaca. Tarik Berita ke draf atau hapus: URL Berita menjadi 404, sedangkan URL Pengumuman tetap bisa dibaca.
+
+**Agenda (T026):** `/agenda` menampilkan 10 kegiatan terbit per halaman, mulai hari ini menurut WITA dan diurutkan dari tanggal kegiatan terdekat. Saat tanggal berganti, kegiatan kemarin hilang dari daftar, Beranda, dan **Agenda lainnya**. Tautan `/agenda/{slug}` tetap dapat dibuka selama kegiatan itu masih terbit. Agenda draf, terhapus, atau slug yang hanya dimiliki jenis lain memberi 404.
 
 **Kueri Khaidir:** filter `status=published` pada semua sumber publik termasuk detail dan artikel terkait. Berita/Pengumuman urut `published_at DESC, id DESC`. Agenda mendatang mulai hari ini di `Asia/Makassar`, urut `event_date ASC, id ASC`. Detail agenda lama yang masih terbit boleh dibuka; jangan munculkan dalam daftar agenda mendatang. Lookup detail memakai jenis + slug; gunakan `firstOrFail()` agar draf, jenis yang salah, dan konten terhapus mengembalikan HTTP 404 dengan view `errors/404.blade.php`. View menerima data yang sudah aman ditampilkan; jangan mengandalkan penyembunyian CSS atau JavaScript.
 
