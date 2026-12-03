@@ -1,0 +1,16 @@
+metadata:
+  generated: '2026-12-02'
+  source_plan: plan.md
+  target_tasks: plan.md
+summary: {total_plan_items: 8, covered_plan_items: 8, missing_plan_items: 0, total_tasks_generated: 32, orphan_tasks: 0}
+phases:
+  - {item_id: 1, title: Branch dan laptop, tasks: [T001, T002, T003, T004]}
+  - {item_id: 2, title: Kerangka Laravel, tasks: [T005, T006, T007, T008]}
+  - {item_id: 3, title: Skema dan akun awal, tasks: [T009, T010, T011, T012]}
+  - {item_id: 4, title: Autentikasi panel, tasks: [T013, T014, T015, T016]}
+  - {item_id: 5, title: Pengelolaan Pengumuman, tasks: [T017, T018, T019, T020]}
+  - {item_id: 6, title: Publik dan demo dosen, tasks: [T021, T022, T023, T024]}
+  - {item_id: 7, title: Penyelesaian fitur publikasi, tasks: [T025, T026, T027, T028]}
+  - {item_id: 8, title: Serah terima MVP, tasks: [T029, T030, T031, T032]}
+missing_plan_items: []
+orphan_tasks: []

@@ -1,0 +1,17 @@
+# Menjalankan tes backend
+
+Dari folder `portal/`, gunakan Terminal Laragon (PHP dengan `pdo_mysql`) dan jalankan **`vendor\bin\phpunit`** di Windows, atau `php vendor/bin/phpunit` di sistem lain. PHPUnit membaca `phpunit.xml`, memilih lingkungan `testing`, dan menemukan semua berkas `*Test.php` di `tests/`. Tidak perlu membuka browser atau menjalankan server dahulu.
+
+**Pada laptop baru:** pasang dependensi dari lockfile lewat `composer install` (termasuk dependensi dev). Jika `.env.testing` belum ada, salin `.env.testing.example` ke `.env.testing`, lalu jalankan `php artisan key:generate --env=testing` **sekali**, hanya jika `APP_KEY` kosong. Jika sudah ada file lokal dari T003/T006, pertahankan file dan kuncinya. Jangan memakai `.env` pengembangan sebagai pengganti.
+
+Isi sandi akun MySQL **khusus tes** di `.env.testing`, bukan di template atau XML. Sesuai T003, gunakan `sman9_test` yang hanya diberi izin pada `sman9takalar_test` di `127.0.0.1:3306`. Sesi/cache memakai `array`, antrean `sync`.
+
+**Mulai T009:** jalankan MySQL lokal sebelum menjalankan seluruh suite. Untuk setup pertama atau setelah ada migration baru, pastikan `.env.testing` menunjuk ke database dan akun tes di atas (tanpa `DB_URL` atau override terminal), lalu jalankan `php artisan migrate --env=testing` dari `portal/`. Perintah Artisan ini terpisah dari guard PHPUnit. `UserModelTest` memeriksa indeks email dan hash pada MySQL asli; tiap tes dibungkus transaksi yang dibatalkan saat selesai. Tidak perlu `migrate:fresh`, seeder, atau akun operator nyata. Tes navigasi dan `/up` sendiri tetap tidak memerlukan MySQL.
+
+Untuk tes fitur Laravel baru, turunkan kelas dari `Tests\TestCase`. Kelas ini menolak target DB lain, konfigurasi yang di-cache, dan penggunaan `.env` biasa **sebelum** trait pengujian database berjalan. Bila tes dihentikan, periksa `.env.testing` dan variabel terminal (terutama `DB_URL`); untuk cache konfigurasi lama pada **salinan lokal**, jalankan `php artisan config:clear`. Jangan mengubah guard untuk menjalankan tes pada dev atau staging.
+
+**Uji akses admin (T016):** dari `portal/`, jalankan `vendor\bin\phpunit tests/Feature/AdminAccessTest.php --testdox` untuk melihat hasil per alur. Tes memakai akun dan draf fiktif dalam transaksi: Profil bisa dibaca tamu, panel dan tindakan tulis perlu izin, login salah dibatasi, izin yang dicabut langsung berlaku, dan logout menutup akses. Tes membandingkan respons dengan isi MySQL. Ini tes HTTP Laravel, bukan uji browser atau bukti tersendiri bahwa CSRF aktif; verifikasi Chrome ada di [catatan T015](../../docs/backend-khaidir/plan.md).
+
+**Uji akses Pengumuman publik (T023):** dari `portal/`, jalankan `vendor\bin\phpunit tests/Feature/PublicPublicationTest.php --testdox`. Tes memeriksa status HTTP dan judul/isi HTML yang diterima tamu, termasuk rekomendasi dan URL yang sebelumnya bisa dibuka tetapi publikasinya sudah dihapus. Berita atau Agenda dengan slug sama tidak boleh ditampilkan sebagai Pengumuman. Tes ini tidak memulai ulang aplikasi; bukti persistensi setelah restart ada di tahap T024.
+
+Empat skrip Python `*_ui.py` menguji **server pratinjau** secara terpisah sesuai [README portal](../README.md); hasilnya bukan hasil tes backend.

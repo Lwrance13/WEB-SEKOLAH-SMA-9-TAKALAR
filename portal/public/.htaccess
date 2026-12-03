@@ -1,0 +1,11 @@
+DirectoryIndex index.php
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    DirectorySlash Off
+    RewriteEngine On
+    RewriteOptions AllowNoSlash
+    # /guru adalah rute aplikasi sekaligus direktori yang menampung aset.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
