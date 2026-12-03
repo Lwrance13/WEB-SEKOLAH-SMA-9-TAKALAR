@@ -2,7 +2,7 @@ metadata:
   generated: '2026-12-02'
   source_plan: plan.md
   target_tasks: plan.md
-summary: {total_plan_items: 8, covered_plan_items: 8, missing_plan_items: 0, total_tasks_generated: 32, orphan_tasks: 0}
+summary: {total_plan_items: 12, covered_plan_items: 12, missing_plan_items: 0, total_tasks_generated: 48, orphan_tasks: 0}
 phases:
   - {item_id: 1, title: Branch dan laptop, tasks: [T001, T002, T003, T004]}
   - {item_id: 2, title: Kerangka Laravel, tasks: [T005, T006, T007, T008]}
@@ -12,5 +12,9 @@ phases:
   - {item_id: 6, title: Publik dan demo dosen, tasks: [T021, T022, T023, T024]}
   - {item_id: 7, title: Penyelesaian fitur publikasi, tasks: [T025, T026, T027, T028]}
   - {item_id: 8, title: Serah terima MVP, tasks: [T029, T030, T031, T032]}
+  - {item_id: 9, title: Peran dan penugasan guru, tasks: [T033, T034, T035, T036]}
+  - {item_id: 10, title: Jadwal dan absensi, tasks: [T037, T038, T039, T040]}
+  - {item_id: 11, title: Rekap dan ekspor, tasks: [T041, T042, T043, T044]}
+  - {item_id: 12, title: Notifikasi dan serah terima, tasks: [T045, T046, T047, T048]}
 missing_plan_items: []
 orphan_tasks: []
