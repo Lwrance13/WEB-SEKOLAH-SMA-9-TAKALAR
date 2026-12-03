@@ -18,7 +18,7 @@ Setelah tujuan jelas dan diff diperiksa, Khaidir dapat mengajukan PR dari `backe
 
 | Tugas | Siapa dan apa yang harus dibuktikan | Tanggal · SHA · hasil aktual |
 |---|---|---|
-| T028 | Khaidir + Yahya: di Laravel/MySQL nyata, ulangi filter ke halaman kedua, Agenda tanpa tanggal dengan isian aman tetap terisi, dan edit pada URL yang sama tanpa JavaScript. Catat regresi preview asli terpisah; jangan melewati selektor yang gagal atau mengubah ekspektasi 501 agar tes lulus. [Catatan lokal](integrasi-T028.md) bukan uji bersama. | ___ |
+| T028 | Khaidir + Yahya: di Laravel/MySQL nyata, ulangi filter ke halaman kedua, Agenda tanpa tanggal dengan isian aman tetap terisi, dan edit pada URL yang sama tanpa JavaScript. Catat regresi preview asli terpisah; jangan melewati selektor yang gagal atau mengubah ekspektasi 501 agar tes lulus. [Catatan lokal](integrasi-T028.md) bukan uji bersama. | Yahya: lulus 3 Des 2026 di `6646903` ([hasil](integrasi-T028.md#hasil-uji-integrasi-sisi-yahya--3-desember-2026)) · Khaidir: ___ |
 | T029 | Satu rekan selain penulis: ikuti [README portal](../../portal/README.md) dari clone bersih pada SHA backend, dengan DB dev dan tes lokal baru. Buktikan migration, login operator, dan tes tanpa meminjam `.env` atau `vendor`. | Nama: ___ · ___ |
 
 ## T032 — Pemeriksaan staging bersama Syahlan

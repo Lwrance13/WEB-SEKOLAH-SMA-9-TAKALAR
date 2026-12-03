@@ -1,6 +1,6 @@
 # Pemeriksaan Beranda dan integrasi Blade–Laravel (T027–T028)
 
-**2 Desember 2026 · `backend/khaidir` · basis `8228ffd` dengan perubahan lokal.** T027 selesai untuk aplikasi lokal. Uji teknis T028 lulus; uji bersama Yahya belum tercatat. Tidak ada perubahan pada Blade, aset, skema, maupun data sekolah.
+**2 Desember 2026 · `backend/khaidir` · basis `8228ffd` dengan perubahan lokal.** T027 selesai untuk aplikasi lokal. Uji teknis T028 lulus; sisi Yahya lulus pada 3 Desember 2026 (lihat bagian akhir), menunggu konfirmasi Khaidir. Tidak ada perubahan pada Blade, aset, skema, maupun data sekolah.
 
 ## Aplikasi nyata: Artisan, Chrome, dan MySQL tes
 
@@ -32,4 +32,23 @@ Empat skrip berikut dijalankan **tanpa modifikasi** pada PHP dengan router `tool
 
 1. Gunakan **Artisan dan database lokal khusus latihan** dengan data fiktif, bukan server preview. Ulangi tiga baris terakhir tabel aplikasi nyata: filter ke halaman kedua, Agenda tanpa tanggal, lalu edit publikasi dan muat ulang URL yang sama sebagai tamu. Coba alur tanpa JavaScript.
 2. Cocokkan hasil dengan tampilan yang Yahya serahkan. Jika berbeda, catat halaman, langkah, lebar layar dan hasil aktual; jangan lampirkan sandi, cookie, atau data pribadi.
-3. Catat tanggal, peserta, versi yang diuji, serta hasil atau temuan di sini. **Status sekarang: belum diuji bersama Yahya.** Centang T028 hanya sesudah verifikasi bersama selesai.
+3. Catat tanggal, peserta, versi yang diuji, serta hasil atau temuan di sini. Centang T028 hanya sesudah verifikasi bersama selesai.
+
+## Hasil uji integrasi sisi Yahya — 3 Desember 2026
+
+**Versi:** `frontend/yahya` commit `6646903` (frontend + `backend/khaidir` sudah digabung). **Pelaksana:** Muh Yahya, dibantu asisten AI. **Status: sisi Yahya lulus; menunggu konfirmasi Khaidir** sebelum T028 dicentang.
+
+**Lingkungan:** salinan terpisah dari `git archive`, `composer install` dari lockfile (PHP 8.2.12 + GD), MariaDB 10.4 XAMPP sementara di `127.0.0.1:3306`, server `php -S` dari `public/` dengan `server.php`. Data fiktif berlabel `[DEMO]`: 1 operator, 16 Pengumuman terbit + 1 draf, 4 Berita, 4 Agenda. Database, sandi, dan salinan dihapus setelah uji.
+
+| Pemeriksaan | Tanpa JavaScript · 1440 px | Dengan JavaScript · 390 px |
+|---|---|---|
+| Suite PHPUnit penuh pada commit gabungan | **358 tes, 3.174 asersi lulus** | — |
+| Draf tidak terlihat tamu (404); tamu diarahkan dari panel | Lulus | Lulus |
+| Filter Pengumuman + Terbit: 15 baris di halaman 1, 1 baris di halaman 2; URL mempertahankan `type`, `status`, `page=2` | Lulus | Lulus |
+| Agenda tanpa tanggal: server menolak dengan pesan tanggal wajib; jenis, judul, isi, lokasi tetap terisi; jumlah baris MySQL tetap 25 | Lulus | Lulus |
+| Edit Pengumuman terbit dari halaman 2 → "Perubahan konten disimpan." → tamu memuat ulang **URL yang dibuka sebelum edit** dan membaca judul baru serta `Layanan pukul 10.00 WITA.` | Lulus | Lulus |
+| Tidak ada luapan horizontal pada detail publik | Lulus | Lulus |
+
+**Regresi pratinjau asli** (`tools/preview.php`, terpisah dari backend): `public_ui.py` dan `parallax_ui.py` lulus. `admin_ui.py` (luapan 320 px di `?page=2`) dan `teacher_ui.py` gagal satu kali pada jalan pertama setelah server dinyalakan, lalu lulus pada **4 dari 4** pengulangan berikutnya. Dicatat sebagai *flaky* saat cache Blade masih dingin, bukan regresi.
+
+**Temuan kecil (frontend, Yahya):** setelah validasi gagal pada form tambah yang jenisnya diganti ke Agenda, sidebar masih menyorot **Pengumuman** karena mengikuti jenis bawaan, bukan `old('type')`. Tidak memengaruhi data; perbaiki bila sempat.
