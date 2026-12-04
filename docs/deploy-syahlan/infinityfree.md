@@ -135,6 +135,11 @@ Untuk **perubahan tampilan atau fitur**:
    ```
 4. Upload isi `build\htdocs\` ke `htdocs`, lalu pilih *Overwrite*. Paket tidak berisi `.env`, sesi, atau log, jadi semuanya di server aman.
    - Jika `portal/composer.lock` tidak berubah sejak upload sebelumnya, folder `laravel/vendor` boleh dilewati agar lebih cepat.
+   - Untuk perubahan kecil, unggah berkas yang berubah saja lewat FTP. Kata sandi hosting diminta saat skrip berjalan:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File deploy\infinityfree\unggah-ftp.ps1 -Berkas routes\web.php, public\admin\admin.css
+     ```
+     Path ditulis relatif terhadap `portal\`. Berkas `public\...` masuk ke `htdocs/...`, sisanya ke `htdocs/laravel/...`.
 5. **Jika ada migration baru** (ada berkas baru di `portal/database/migrations`), Khaidir menjalankan prosedur *salin–ubah–kembalikan* di bawah dengan langkah `php artisan migrate --force`. Lakukan sebelum atau bersamaan dengan upload kode.
 6. Buka situs dan uji ulang halaman yang berubah.
 
@@ -142,7 +147,9 @@ Lakukan update **di luar jam sekolah**.
 
 ## Tugas akun, izin, dan CSV selama uji coba
 
-Perintah seperti `attendance:account`, `attendance:permission`, `attendance:setup`, `operator:create`, dan `migrate` tidak dapat dijalankan di InfinityFree. Gunakan prosedur **salin–ubah–kembalikan** pada **malam hari**, saat tidak ada guru yang absen. Data yang masuk di antara langkah 1 dan 5 akan tertimpa.
+**Membuat akun operator atau guru tidak perlu laptop.** Masuk sebagai operator, buka menu **Akun pengguna** → **Tambah akun**, isi nama, email, dan kata sandi, lalu centang peran **Operator** dan/atau **Guru**. Akun langsung tersimpan di database server.
+
+Perintah seperti `attendance:permission revoke`, `attendance:setup` (kelas, siswa, penugasan guru), dan `migrate` tetap tidak dapat dijalankan di InfinityFree. Gunakan prosedur **salin–ubah–kembalikan** di bawah pada **malam hari**, saat tidak ada guru yang absen. Data yang masuk di antara langkah 1 dan 5 akan tertimpa.
 
 1. **Salin:** phpMyAdmin InfinityFree → Export (Quick, SQL). Berkas ini sekaligus menjadi backup.
 2. **Pulihkan di laptop:**

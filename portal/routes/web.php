@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Admin\SessionController;
 use App\Http\Controllers\AgendaController;
@@ -47,6 +48,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::patch('{id}/tarik', [PublicationController::class, 'unpublish'])->whereNumber('id')->name('unpublish');
 		Route::get('{id}/hapus', [PublicationController::class, 'confirmDelete'])->whereNumber('id')->name('confirm-delete');
 		Route::delete('{id}', [PublicationController::class, 'destroy'])->whereNumber('id')->name('destroy');
+	});
+
+	Route::prefix('akun')->name('akun.')->middleware(['auth:web', 'can:manage-publications'])->group(function () {
+		Route::get('/', [AccountController::class, 'index'])->name('index');
+		Route::get('buat', [AccountController::class, 'create'])->name('create');
+		Route::post('/', [AccountController::class, 'store'])->name('store');
 	});
 });
 
