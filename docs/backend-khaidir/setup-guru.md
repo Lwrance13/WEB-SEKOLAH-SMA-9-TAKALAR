@@ -1,5 +1,7 @@
 # Setup guru dan master absensi — T033/T034
 
+> **Pembaruan 4 Des 2026:** di hosting, akun, kelas, siswa, mapel, dan penugasan guru kini dikelola dari panel operator (menu **Akun pengguna** dan **Data kelas**, termasuk impor Excel). Perintah CLI di bawah tetap berlaku untuk laptop. Lihat [tugas terbaru](tugas-terbaru.md).
+
 **Yang disetujui:** setup lewat CLI internal, akun pribadi, penugasan pengguna ke kelas dengan tanggal berlaku, dan daftar mapel aktif yang terpisah dari penugasan. **Yang belum dibuktikan oleh dokumen ini:** penunjukan petugas oleh sekolah, pemasangan migration, pemberian akses kepada orang tertentu, atau keberhasilan login web. Contoh di bawah memakai data sintetis saja.
 
 ## Siapa boleh melakukan apa?
