@@ -1,14 +1,15 @@
 # Tugas terbaru Khaidir (backend) — per 4 Desember 2026
 
-Dokumen ini menyerahkan tiga fitur baru dari branch `frontend/yahya` kepada Khaidir untuk diperiksa dan dilanjutkan. Kerjakan berurutan dan centang setiap langkah yang sudah selesai.
+Dokumen ini menyerahkan fitur-fitur baru dari branch `frontend/yahya` kepada Khaidir untuk diperiksa dan dilanjutkan. Kerjakan berurutan dan centang setiap langkah yang sudah selesai.
 
 | Commit | Fitur | Menu di panel operator |
 |---|---|---|
 | `78d38df` | Operator membuat akun operator dan guru | **Akun pengguna → Tambah akun** |
 | `818e1a3` | Operator mengatur ulang sandi dan halaman *Lupa kata sandi?* | **Akun pengguna → Atur ulang sandi**, `/lupa-kata-sandi` |
 | `52d491f` | Kelas, siswa, mapel, penugasan guru, dan impor Excel/CSV | **Data kelas** |
+| `356288b` | **Terbaru:** ubah/hapus kelas, siswa, mapel, dan akun | **Data kelas → (kelas) → Pengaturan kelas / Ubah**, **Mata pelajaran → Ubah atau hapus**, **Akun pengguna → Ubah** |
 
-Ketiga fitur ini menggantikan perintah CLI `attendance:account`, `attendance:permission grant`, dan `attendance:setup` di hosting, karena InfinityFree tidak menyediakan terminal. Perintah CLI tetap ada untuk laptop.
+Fitur-fitur ini menggantikan perintah CLI `attendance:account`, `attendance:permission grant`, dan `attendance:setup` di hosting, karena InfinityFree tidak menyediakan terminal. Perintah CLI tetap ada untuk laptop.
 
 ## Langkah 1 — Ambil kode dan jalankan tes
 
@@ -19,7 +20,7 @@ git pull
 cd portal
 composer install
 php artisan migrate        # tidak ada migration baru; harus "Nothing to migrate"
-php vendor\bin\phpunit     # harus lulus semua (374 tes, sekitar 3 menit)
+php vendor\bin\phpunit     # harus lulus semua (384 tes, sekitar 4 menit)
 ```
 
 - [ ] Semua tes lulus di laptop Khaidir.
@@ -48,7 +49,7 @@ Yang perlu diputuskan:
 
 ## Langkah 3 — Lengkapi fitur yang belum ada
 
-**Update 5 Desember 2026:** butir 1–4 sudah dibuat (tampilan + backend + tes). Tugas Khaidir untuk butir itu sekarang **review**, bukan membuat ulang. Periksa aturan di `SchoolRoster.php` (`renameClass`, `deleteClass`, `updateStudent`, `deleteStudent`, `renameSubject`, `deleteSubject`, `endTeacherAssignments`) dan `AccountController.php` (`update`, `destroy`, `guardOperatorRemoval`). Tesnya ada di `AdminSchoolDataTest.php` dan `AdminAccountTest.php`.
+**Update 4 Desember 2026 (commit `356288b`):** butir 1–4 sudah dibuat (tampilan + backend + tes). Tugas Khaidir untuk butir itu sekarang **review**, bukan membuat ulang. Periksa aturan di `SchoolRoster.php` (`renameClass`, `deleteClass`, `updateStudent`, `deleteStudent`, `renameSubject`, `deleteSubject`, `endTeacherAssignments`) dan `AccountController.php` (`update`, `destroy`, `guardOperatorRemoval`). Tesnya ada di `AdminSchoolDataTest.php` dan `AdminAccountTest.php`.
 
 1. [x] **Ganti nama kelas** (`PATCH admin/kelas/{id}`), unik tanpa membedakan huruf besar/kecil. — review
 2. [x] **Hapus kelas** (`DELETE admin/kelas/{id}`). Ditolak jika kelas punya jadwal atau pertemuan absensi. Jika tidak, keanggotaan dan penugasan guru ikut dihapus, lalu siswa yang tidak lagi punya kelas maupun riwayat absensi juga dihapus. — review: apakah aturan ini sudah sesuai kebutuhan sekolah?
