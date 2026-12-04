@@ -19,3 +19,6 @@ Thumbs.db
 /desain/
 /download.jfif
 /*.zip
+
+# Paket upload dan ekspor database InfinityFree (berisi data dan sandi)
+/deploy/infinityfree/build/

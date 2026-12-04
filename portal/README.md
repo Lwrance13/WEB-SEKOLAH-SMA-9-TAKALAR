@@ -17,7 +17,7 @@ MVP publikasi ada di `backend/khaidir` (`6710c90`, [PR #1](https://github.com/Lw
 - **Arfan (UI/UX admin/guru saja):** rancang dan tinjau login, navigasi, publikasi admin, jadwal, kelas/siswa, absensi/koreksi, rekap, dan pratinjau notifikasi guru pada HP/laptop sesuai frontend yang ada. Tidak mendesain publik atau membuat backend. Langkah dan checklist ada di panduan tim halaman 4, 9–10.
 - **Yahya (seluruh frontend):** miliki view publik/admin/guru, layout/component, aset `public/site`, `public/admin`, `public/guru`, serta uji antarmuka.
 - **Khaidir (backend/database):** integrasikan Blade ke aplikasi Laravel, lengkapi kontrak di bawah, autentikasi, CSRF, validasi, dan MySQL.
-- **Syahlan (deployment):** pasang aplikasi lengkap setelah integrasi; jangan menerbitkan server atau fixture pratinjau.
+- **Syahlan (deployment):** pasang aplikasi lengkap setelah integrasi; jangan menerbitkan server atau fixture pratinjau. Uji coba sekolah di InfinityFree mengikuti [panduan deploy](../docs/deploy-syahlan/infinityfree.md).
 
 ## Menyiapkan backend dari clone bersih (Windows/Laragon)
 

@@ -7,7 +7,7 @@ Repositori kerja tim. **Frontend publik dan panel admin sudah berupa Laravel Bla
 | Muh Arfan Maulana | UI/UX hanya dashboard/panel admin dan guru, HP/laptop; bukan halaman publik |
 | Muh Yahya | Seluruh frontend: publik dan panel admin |
 | Khaidir | Backend, autentikasi, validasi server, migration, MySQL |
-| Nur Syahlan Ruslan | Deployment setelah integrasi |
+| Nur Syahlan Ruslan | Deployment setelah integrasi — uji coba di InfinityFree: [docs/deploy-syahlan/infinityfree.md](docs/deploy-syahlan/infinityfree.md) |
 
 ## Mulai di laptop anggota
 

@@ -1,0 +1,35 @@
+DirectoryIndex index.php
+Options -Indexes -MultiViews
+
+# Lapisan kedua di samping laravel/.htaccess: kode aplikasi dan berkas tersembunyi tidak boleh dibuka.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^laravel(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>
+
+# Kurangi hit harian: browser memakai ulang gambar, CSS, JS, dan font selama 7 hari.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 7 days"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+    ExpiresByType font/woff2 "access plus 7 days"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    DirectorySlash Off
+    RewriteOptions AllowNoSlash
+
+    # Aktifkan dua baris berikut HANYA setelah https://alamat-anda terbuka normal.
+    # RewriteCond %{HTTPS} off
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # /admin dan /guru adalah rute aplikasi sekaligus direktori yang menampung aset.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

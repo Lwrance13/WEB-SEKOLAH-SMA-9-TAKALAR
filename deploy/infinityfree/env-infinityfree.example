@@ -1,0 +1,32 @@
+# Templat .env untuk InfinityFree. Salin menjadi htdocs/laravel/.env di server.
+# Jangan commit hasil salinan yang sudah berisi sandi.
+
+APP_NAME="SMA Negeri 9 Takalar"
+APP_ENV=production
+# Isi dengan nilai yang dicetak buat-paket.ps1 (base64:...). Jangan pakai APP_KEY laptop.
+APP_KEY=
+APP_DEBUG=false
+# Alamat situs persis seperti di browser, tanpa garis miring di akhir.
+APP_URL=https://nama-situs.infinityfreeapp.com
+APP_LOCALE=id
+APP_TIMEZONE=Asia/Makassar
+# true selama data resmi sekolah belum lengkap, false setelah data resmi masuk.
+SITE_DEMO=true
+
+# Salin dari Control Panel InfinityFree > MySQL Databases.
+DB_CONNECTION=mysql
+DB_HOST=sqlXXX.infinityfree.com
+DB_PORT=3306
+DB_DATABASE=if0_XXXXXXXX_sman9
+DB_USERNAME=if0_XXXXXXXX
+DB_PASSWORD=
+
+SESSION_DRIVER=file
+# Ubah ke true setelah situs terbuka normal lewat https://.
+SESSION_SECURE_COOKIE=false
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+
+LOG_CHANNEL=daily
+LOG_DAILY_DAYS=14
+LOG_LEVEL=error
