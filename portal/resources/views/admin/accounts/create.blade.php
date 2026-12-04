@@ -49,7 +49,7 @@
     <aside class="panel publication-panel">
         <h2>Sebelum menyimpan</h2>
         <p>Akun langsung bisa dipakai masuk setelah disimpan. Kata sandi tidak bisa dilihat lagi, jadi catat sebelum menyimpan.</p>
-        <p class="hint">Guru baru melihat kelasnya setelah penugasan kelas diatur oleh tim backend.</p>
+        <p class="hint">Guru baru melihat kelasnya setelah ditugaskan di menu <a class="text-link" href="{{ route('admin.kelas.index') }}">Data kelas</a>.</p>
         <div class="side-actions">
             <button class="btn btn-primary" type="submit" form="form-akun"><x-admin.icon name="user-plus" />Buat akun</button>
             <a class="btn btn-secondary" href="{{ route('admin.akun.index') }}">Batal</a>

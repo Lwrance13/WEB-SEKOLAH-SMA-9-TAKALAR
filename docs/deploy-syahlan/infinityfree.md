@@ -28,7 +28,7 @@ Hasil kedua skrip disimpan di `deploy/infinityfree/build/`. Folder itu di-ignore
 | Tidak ada backup otomatis | Backup mingguan manual (bagian [Backup](#backup-wajib-setiap-minggu)). |
 | Tidak ada cron | Fitur yang aktif saat ini tidak memakai cron. |
 | Ekspor PDF/Excel rekap dibatasi CPU server | Ekspor per kelas atau per bulan. Jika gagal, ulangi di luar jam sibuk. Uji ekspor di hari pertama. |
-| Membuat akun guru, mengubah izin, atau impor CSV tidak bisa lewat terminal server | Pakai prosedur *salin–ubah–kembalikan* (bagian [Tugas akun](#tugas-akun-izin-dan-csv-selama-uji-coba)) di malam hari. |
+| Membuat akun, kelas, siswa, atau penugasan guru tidak bisa lewat terminal server | Pakai menu **Akun pengguna** dan **Data kelas** (termasuk impor Excel) di panel operator. Hanya `migrate` yang masih memakai prosedur *salin–ubah–kembalikan* (bagian [Tugas akun](#tugas-akun-izin-dan-csv-selama-uji-coba)). |
 | Situs yang lama sepi bisa dinonaktifkan InfinityFree | Selama uji coba situs dipakai setiap hari. Setelah uji coba selesai, backup terakhir lalu pindahkan ke hosting berbayar. |
 | **Login dibatasi 6 percobaan per menit per IP.** Di sekolah semua guru memakai Wi-Fi yang sama (satu IP), sehingga login serentak pagi hari bisa tertahan. | **Perlu keputusan Khaidir** sebelum uji coba: batasi per IP + email, atau naikkan batas per IP. Sementara itu, minta guru login bergiliran atau memakai data seluler. |
 
@@ -151,7 +151,12 @@ Lakukan update **di luar jam sekolah**.
 
 **Lupa kata sandi.** Halaman masuk punya tautan **Lupa kata sandi?** yang meminta pengguna menghubungi operator, karena InfinityFree gratis tidak dapat mengirim email. Operator membuka **Akun pengguna** → **Atur ulang sandi** pada akun yang bersangkutan, lalu memberikan sandi baru secara langsung. Sandi lama langsung tidak berlaku dan perangkat lain yang sedang masuk akan dikeluarkan. Jika operator satu-satunya yang lupa, Khaidir membuat hash baru dan menjalankan `UPDATE users SET password='<hash bcrypt>', remember_token=NULL WHERE email='...';` di tab SQL phpMyAdmin.
 
-Perintah seperti `attendance:permission revoke`, `attendance:setup` (kelas, siswa, penugasan guru), dan `migrate` tetap tidak dapat dijalankan di InfinityFree. Gunakan prosedur **salin–ubah–kembalikan** di bawah pada **malam hari**, saat tidak ada guru yang absen. Data yang masuk di antara langkah 1 dan 5 akan tertimpa.
+**Kelas, siswa, mapel, dan penugasan guru juga tidak perlu laptop.** Buka menu **Data kelas**:
+- **Tambah kelas** lalu klik kelasnya untuk menambah siswa atau menugaskan guru. Guru langsung melihat kelas itu di halaman absensinya.
+- **Impor dari Excel** untuk mengisi banyak data sekaligus. Unduh templat, isi lembar *Siswa* (Nama siswa, Kelas, NIS), *Guru* (Email guru, Kelas), dan *Mapel*, lalu unggah. Kelas baru dibuat otomatis. Akun guru harus sudah dibuat di **Akun pengguna**. Jika satu baris salah, tidak ada yang disimpan dan halaman menyebut baris mana yang perlu diperbaiki. Jika server menolak `.xlsx`, simpan berkas sebagai **CSV** dari Excel lalu unggah lembar per lembar.
+- **Mata pelajaran** untuk menambah, menonaktifkan, atau mengaktifkan mapel.
+
+Perintah `migrate` (perubahan struktur tabel) tetap tidak dapat dijalankan di InfinityFree. Gunakan prosedur **salin–ubah–kembalikan** di bawah pada **malam hari**, saat tidak ada guru yang absen. Data yang masuk di antara langkah 1 dan 5 akan tertimpa.
 
 1. **Salin:** phpMyAdmin InfinityFree → Export (Quick, SQL). Berkas ini sekaligus menjadi backup.
 2. **Pulihkan di laptop:**

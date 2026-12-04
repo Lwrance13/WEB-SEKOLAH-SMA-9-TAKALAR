@@ -1,5 +1,6 @@
 @php($currentType = $selectedType ?? ($item->type ?? ''))
 @php($onAccounts = request()->routeIs('admin.akun.*'))
+@php($onClasses = request()->routeIs('admin.kelas.*'))
 <aside class="sidebar">
     <div class="side-top">
         <a class="side-brand" href="{{ route('admin.publikasi.index') }}">
@@ -12,7 +13,7 @@
     </div>
     <div class="side-body" id="menu-panel">
         <nav class="side-nav" aria-label="Menu panel">
-            <a href="{{ route('admin.publikasi.index') }}" @if($currentType === '' && !$onAccounts) aria-current="page" @endif>
+            <a href="{{ route('admin.publikasi.index') }}" @if($currentType === '' && !$onAccounts && !$onClasses) aria-current="page" @endif>
                 <x-admin.icon name="layout-list" />Semua konten
             </a>
             @foreach(config('admin.types') as $type => $meta)
@@ -20,6 +21,9 @@
                     <x-admin.icon :name="$meta['icon']" />{{ $meta['label'] }}
                 </a>
             @endforeach
+            <a href="{{ route('admin.kelas.index') }}" @if($onClasses) aria-current="page" @endif>
+                <x-admin.icon name="school" />Data kelas
+            </a>
             <a href="{{ route('admin.akun.index') }}" @if($onAccounts) aria-current="page" @endif>
                 <x-admin.icon name="users" />Akun pengguna
             </a>
