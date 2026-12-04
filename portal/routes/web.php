@@ -38,7 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 	});
 	Route::post('logout', [SessionController::class, 'destroy'])->middleware('auth:web')->name('logout');
 
-	Route::prefix('publikasi')->name('publikasi.')->middleware(['auth:web', 'can:manage-publications'])->group(function () {
+	Route::prefix('publikasi')->name('publikasi.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {
 		Route::get('/', [PublicationController::class, 'index'])->name('index');
 		Route::get('buat', [PublicationController::class, 'create'])->name('create');
 		Route::post('/', [PublicationController::class, 'store'])->name('store');
@@ -50,12 +50,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::delete('{id}', [PublicationController::class, 'destroy'])->whereNumber('id')->name('destroy');
 	});
 
-	Route::prefix('akun')->name('akun.')->middleware(['auth:web', 'can:manage-publications'])->group(function () {
+	Route::prefix('akun')->name('akun.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {
 		Route::get('/', [AccountController::class, 'index'])->name('index');
 		Route::get('buat', [AccountController::class, 'create'])->name('create');
 		Route::post('/', [AccountController::class, 'store'])->name('store');
+		Route::get('{id}/sandi', [AccountController::class, 'editPassword'])->whereNumber('id')->name('password');
+		Route::patch('{id}/sandi', [AccountController::class, 'updatePassword'])->whereNumber('id')->name('password.update');
 	});
 });
+
+Route::view('lupa-kata-sandi', 'auth.forgot-password')->name('password.help');
 
 Route::prefix('guru')->name('teacher.')->group(function () {
 	Route::middleware('guest:web')->group(function () {
@@ -64,7 +68,7 @@ Route::prefix('guru')->name('teacher.')->group(function () {
 	});
 	Route::post('logout', [TeacherSessionController::class, 'destroy'])->middleware('auth:web')->name('logout');
 
-	Route::middleware(['auth:web', 'can:manage-attendance', 'cache.headers:private;no_store'])->group(function () {
+	Route::middleware(['auth:web', 'auth.session', 'can:manage-attendance', 'cache.headers:private;no_store'])->group(function () {
 		Route::get('/', [TeacherDashboardController::class, 'index'])->name('dashboard');
 		Route::get('jadwal/tambah', [ScheduleController::class, 'create'])->name('schedule.create');
 		Route::post('jadwal', [ScheduleController::class, 'store'])->name('schedule.store');

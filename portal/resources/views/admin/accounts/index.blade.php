@@ -15,7 +15,7 @@
 <div class="table-card">
     <table>
         <caption class="sr-only">Daftar akun pengguna</caption>
-        <thead><tr><th scope="col">Nama</th><th scope="col">Email</th><th scope="col">Peran</th><th scope="col">Dibuat</th></tr></thead>
+        <thead><tr><th scope="col">Nama</th><th scope="col">Email</th><th scope="col">Peran</th><th scope="col">Dibuat</th><th scope="col">Tindakan</th></tr></thead>
         <tbody>
             @foreach($daftar as $user)
                 <tr>
@@ -28,7 +28,8 @@
                             <span class="badge badge-draft">Tanpa peran</span>
                         @endforelse
                     </span></td>
-                    <td class="date-cell">{{ $user->created_at ? \Illuminate\Support\Carbon::parse($user->created_at)->timezone('Asia/Makassar')->format('d/m/Y H:i').' WITA' : '-' }}</td>
+                    <td class="date-cell">{{ $user->created_at ? \Illuminate\Support\Carbon::parse($user->created_at)->timezone('Asia/Makassar')->format('d/m/Y H:i').' WITA' : '-' }}</td>
+                    <td><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></td>
                 </tr>
             @endforeach
         </tbody>
@@ -46,6 +47,7 @@
             </span></div>
             <h2>{{ $user->name }}@if($user->id === $operator->id) <span class="hint">(Anda)</span>@endif</h2>
             <p class="hint email-cell">{{ $user->email }}</p>
+            <div class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></div>
         </article>
     @endforeach
 </div>

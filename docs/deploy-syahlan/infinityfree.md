@@ -149,6 +149,8 @@ Lakukan update **di luar jam sekolah**.
 
 **Membuat akun operator atau guru tidak perlu laptop.** Masuk sebagai operator, buka menu **Akun pengguna** → **Tambah akun**, isi nama, email, dan kata sandi, lalu centang peran **Operator** dan/atau **Guru**. Akun langsung tersimpan di database server.
 
+**Lupa kata sandi.** Halaman masuk punya tautan **Lupa kata sandi?** yang meminta pengguna menghubungi operator, karena InfinityFree gratis tidak dapat mengirim email. Operator membuka **Akun pengguna** → **Atur ulang sandi** pada akun yang bersangkutan, lalu memberikan sandi baru secara langsung. Sandi lama langsung tidak berlaku dan perangkat lain yang sedang masuk akan dikeluarkan. Jika operator satu-satunya yang lupa, Khaidir membuat hash baru dan menjalankan `UPDATE users SET password='<hash bcrypt>', remember_token=NULL WHERE email='...';` di tab SQL phpMyAdmin.
+
 Perintah seperti `attendance:permission revoke`, `attendance:setup` (kelas, siswa, penugasan guru), dan `migrate` tetap tidak dapat dijalankan di InfinityFree. Gunakan prosedur **salin–ubah–kembalikan** di bawah pada **malam hari**, saat tidak ada guru yang absen. Data yang masuk di antara langkah 1 dan 5 akan tertimpa.
 
 1. **Salin:** phpMyAdmin InfinityFree → Export (Quick, SQL). Berkas ini sekaligus menjadi backup.

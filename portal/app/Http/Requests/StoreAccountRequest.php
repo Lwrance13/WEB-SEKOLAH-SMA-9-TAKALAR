@@ -28,20 +28,35 @@ final class StoreAccountRequest extends FormRequest
         return [
             'name' => ['bail', 'required', 'string', 'max:255'],
             'email' => ['bail', 'required', 'string', 'max:254', 'email:filter', Rule::unique('users', 'email')],
-            // Batas byte dan aturan sandi mengikuti operator:create dan attendance:account.
-            'password' => ['bail', 'required', 'string', 'min:12', 'confirmed', static function (string $attribute, mixed $value, Closure $fail): void {
-                if (strlen($value) > 72 || trim($value) === '' || str_contains($value, "\0")) {
-                    $fail('Kata sandi maksimal 72 byte dan tidak boleh hanya spasi.');
-                }
-            }],
+            'password' => self::passwordRules(),
             'roles' => ['bail', 'required', 'array', 'min:1'],
             'roles.*' => ['string', 'distinct', Rule::in(self::ROLES)],
         ];
     }
 
-    public function messages(): array
+    /** Batas byte dan aturan sandi mengikuti operator:create dan attendance:account. */
+    public static function passwordRules(): array
+    {
+        return ['bail', 'required', 'string', 'min:12', 'confirmed', static function (string $attribute, mixed $value, Closure $fail): void {
+            if (strlen($value) > 72 || trim($value) === '' || str_contains($value, "\0")) {
+                $fail('Kata sandi maksimal 72 byte dan tidak boleh hanya spasi.');
+            }
+        }];
+    }
+
+    public static function passwordMessages(): array
     {
         return [
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.string' => 'Format kata sandi tidak valid.',
+            'password.min' => 'Kata sandi minimal 12 karakter.',
+            'password.confirmed' => 'Ulangi kata sandi dengan isi yang sama.',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return self::passwordMessages() + [
             'name.required' => 'Nama wajib diisi.',
             'name.string' => 'Nama harus berupa teks.',
             'name.max' => 'Nama maksimal 255 karakter.',
@@ -50,10 +65,6 @@ final class StoreAccountRequest extends FormRequest
             'email.max' => 'Email maksimal 254 karakter.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email ini sudah dipakai akun lain.',
-            'password.required' => 'Kata sandi wajib diisi.',
-            'password.string' => 'Format kata sandi tidak valid.',
-            'password.min' => 'Kata sandi minimal 12 karakter.',
-            'password.confirmed' => 'Ulangi kata sandi dengan isi yang sama.',
             'roles.required' => 'Pilih minimal satu peran.',
             'roles.array' => 'Peran tidak valid.',
             'roles.min' => 'Pilih minimal satu peran.',

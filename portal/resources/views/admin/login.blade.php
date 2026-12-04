@@ -42,6 +42,7 @@
                 </div>
                 <button class="btn btn-primary btn-block" type="submit"><x-admin.icon name="log-in" />Masuk</button>
             </form>
+            <p class="login-help"><a class="text-link" href="{{ route('password.help') }}">Lupa kata sandi?</a></p>
         </div>
     </main>
 </div>

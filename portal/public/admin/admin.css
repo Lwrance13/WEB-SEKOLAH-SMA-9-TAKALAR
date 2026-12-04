@@ -182,3 +182,7 @@ td:first-child{width:36%;overflow-wrap:anywhere}
 .role-option input{width:20px;height:20px;padding:0;margin-top:2px;flex:none;accent-color:var(--blue)}
 .role-option b{display:block;color:var(--navy)}
 .role-option small{display:block;font-weight:400;color:var(--muted);font-size:14px;line-height:1.45}
+.login-help{margin-top:18px;text-align:center}
+.help-steps{margin:20px 0 14px;padding-left:22px;display:grid;gap:10px;line-height:1.5}
+.help-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.help-links .btn{flex:1 1 140px}

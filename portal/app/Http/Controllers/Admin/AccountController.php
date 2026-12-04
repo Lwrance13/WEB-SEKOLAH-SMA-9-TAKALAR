@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\ResetAccountPasswordRequest;
 use App\Http\Requests\StoreAccountRequest;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -10,9 +11,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class AccountController
 {
@@ -70,6 +73,43 @@ class AccountController
         $message = "Akun {$user->email} dibuat.";
 
         return $request->expectsJson() ? response()->json(['message' => $message, 'id' => $user->id], 201)
+            : to_route('admin.akun.index')->with('success', $message);
+    }
+
+    public function editPassword(Request $request, string $id): Response
+    {
+        return $this->page($request, 'admin.accounts.password', ['account' => User::findOrFail($id)]);
+    }
+
+    public function updatePassword(ResetAccountPasswordRequest $request, string $id): RedirectResponse|JsonResponse
+    {
+        $password = $request->validated('password');
+        try {
+            $account = DB::transaction(static function () use ($id, $password): User {
+                $account = User::query()->lockForUpdate()->findOrFail($id);
+                $account->password = Hash::make($password);
+                // Token "ingat saya" lama tidak berlaku lagi; sesi lain keluar lewat middleware auth.session.
+                $account->setRememberToken(Str::random(60));
+                $account->saveOrFail();
+
+                return $account;
+            }, 3);
+        } catch (QueryException $error) {
+            Log::error('Sandi akun gagal diatur ulang.', ['sqlstate' => $error->getCode()]);
+            $message = 'Kata sandi belum diubah. Silakan coba lagi.';
+
+            return $request->expectsJson() ? response()->json(['message' => $message], 503)
+                : to_route('admin.akun.password', $id)->with('error', $message);
+        }
+
+        if ($account->is($request->user())) {
+            // Pertahankan sesi operator yang sedang mengubah sandinya sendiri.
+            Auth::guard('web')->setUser($account);
+        }
+
+        $message = "Kata sandi {$account->email} diperbarui.";
+
+        return $request->expectsJson() ? response()->json(['message' => $message])
             : to_route('admin.akun.index')->with('success', $message);
     }
 

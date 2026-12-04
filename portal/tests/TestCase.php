@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
@@ -45,5 +46,13 @@ abstract class TestCase extends LaravelTestCase
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    // Login sungguhan memperbarui password_hash_* di sesi; actingAs tidak, jadi samakan agar auth.session tidak salah keluar.
+    public function actingAs(Authenticatable $user, $guard = null)
+    {
+        $this->app['session']->forget('password_hash_'.($guard ?? $this->app['auth']->getDefaultDriver()));
+
+        return parent::actingAs($user, $guard);
     }
 }

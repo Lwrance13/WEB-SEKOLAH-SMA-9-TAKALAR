@@ -18,6 +18,7 @@
             <div class="field"><label for="password">Kata sandi</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required><button class="reveal" type="button" data-reveal-password aria-label="Tampilkan kata sandi" aria-pressed="false" hidden><x-admin.icon name="eye" /></button></div></div>
             <button class="btn btn-primary btn-block" type="submit">Masuk</button>
         </form>
+        <p class="login-help"><a class="text-link" href="{{ route('password.help') }}">Lupa kata sandi?</a></p>
     </div></main>
 </div>
 @endsection
