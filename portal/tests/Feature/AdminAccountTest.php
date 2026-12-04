@@ -162,4 +162,69 @@ final class AdminAccountTest extends TestCase
         $this->get(route('teacher.login'))->assertSee(route('password.help'));
         $this->get(route('password.help'))->assertOk()->assertSeeText('Lupa kata sandi?')->assertSeeText('Atur ulang sandi');
     }
+
+    private function teacherAccount(): User
+    {
+        $user = User::create(['name' => 'Guru Ubah', 'email' => "ubah-{$this->key}@example.test", 'password' => 'sandi-guru-uji-12']);
+        DB::table('user_permissions')->insert(['user_id' => $user->id, 'permission' => 'manage-attendance']);
+
+        return $user;
+    }
+
+    public function test_operator_edits_name_email_and_roles(): void
+    {
+        $user = $this->teacherAccount();
+        $class = DB::table('classes')->insertGetId(['name' => "Kelas {$this->key}", 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('teaching_assignments')->insert(['user_id' => $user->id, 'class_id' => $class, 'start_date' => '2020-01-01']);
+        $this->actingAs($this->operator, 'web');
+
+        $this->get(route('admin.akun.edit', $user->id))->assertOk()->assertSee("ubah-{$this->key}@example.test")->assertSeeText('Hapus akun');
+        $this->from(route('admin.akun.edit', $user->id))
+            ->patch(route('admin.akun.update', $user->id), ['name' => 'X', 'email' => $this->operator->email, 'roles' => ['teacher']])
+            ->assertSessionHasErrors('email');
+
+        $this->patch(route('admin.akun.update', $user->id), ['name' => 'Guru Baru', 'email' => "  BARU-{$this->key}@Example.test ", 'roles' => ['operator']])
+            ->assertRedirect(route('admin.akun.index'))->assertSessionHas('success');
+        $user->refresh();
+        self::assertSame(['Guru Baru', "baru-{$this->key}@example.test", true], [$user->name, $user->email, $user->is_operator]);
+        self::assertFalse($this->hasTeacherPermission($user));
+        $this->assertDatabaseMissing('teaching_assignments', ['user_id' => $user->id, 'end_date' => null]);
+    }
+
+    public function test_operator_cannot_remove_own_operator_role_or_delete_self(): void
+    {
+        $this->actingAs($this->operator, 'web');
+
+        $this->patch(route('admin.akun.update', $this->operator->id), ['name' => 'Op', 'email' => $this->operator->email, 'roles' => ['teacher']])
+            ->assertRedirect(route('admin.akun.edit', $this->operator->id))->assertSessionHas('error');
+        self::assertTrue($this->operator->fresh()->is_operator);
+        $this->delete(route('admin.akun.destroy', $this->operator->id))->assertSessionHas('error');
+        $this->assertDatabaseHas('users', ['id' => $this->operator->id]);
+    }
+
+    public function test_account_without_history_can_be_deleted_but_authors_cannot(): void
+    {
+        $user = $this->teacherAccount();
+        $author = User::create(['name' => 'Penulis', 'email' => "penulis-{$this->key}@example.test", 'password' => 'sandi-guru-uji-12']);
+        DB::table('publications')->insert(['author_id' => $author->id, 'type' => 'announcement', 'title' => 'Demo', 'slug' => "demo-{$this->key}", 'body' => 'Isi demo', 'status' => 'draft']);
+        $this->actingAs($this->operator, 'web')->from(route('admin.akun.index'));
+
+        $this->get(route('admin.akun.edit', $author->id))->assertOk()->assertSeeText('tidak bisa dihapus')->assertDontSee('secara permanen?');
+        $this->delete(route('admin.akun.destroy', $author->id))->assertSessionHas('error');
+        $this->assertDatabaseHas('users', ['id' => $author->id]);
+
+        $this->delete(route('admin.akun.destroy', $user->id))->assertRedirect(route('admin.akun.index'));
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        self::assertFalse($this->hasTeacherPermission($user));
+    }
+
+    public function test_teachers_cannot_edit_or_delete_accounts(): void
+    {
+        $user = $this->teacherAccount();
+        $this->actingAs($user, 'web');
+
+        $this->get(route('admin.akun.edit', $this->operator->id))->assertForbidden();
+        $this->patch(route('admin.akun.update', $this->operator->id), ['name' => 'X', 'email' => 'x@example.test', 'roles' => ['teacher']])->assertForbidden();
+        $this->delete(route('admin.akun.destroy', $this->operator->id))->assertForbidden();
+    }
 }

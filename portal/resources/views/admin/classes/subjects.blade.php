@@ -13,12 +13,27 @@
         @else
             <ul class="roster">
                 @foreach($subjects as $s)
-                    <li @class(['is-off' => ! $s->is_active])>
+                    <li @class(['is-off' => ! $s->is_active, 'roster-wrap'])>
                         <span class="roster-main"><b>{{ $s->name }}</b><small>{{ $s->is_active ? 'Aktif' : 'Nonaktif' }}</small></span>
-                        <form method="POST" action="{{ route('admin.kelas.subjects.toggle', $s->id) }}">
-                            @csrf @method('PATCH')
-                            <button class="btn btn-secondary btn-sm" type="submit">{{ $s->is_active ? 'Nonaktifkan' : 'Aktifkan' }}<span class="sr-only"> {{ $s->name }}</span></button>
-                        </form>
+                        <span class="roster-actions">
+                            <form method="POST" action="{{ route('admin.kelas.subjects.toggle', $s->id) }}">
+                                @csrf @method('PATCH')
+                                <button class="btn btn-secondary btn-sm" type="submit">{{ $s->is_active ? 'Nonaktifkan' : 'Aktifkan' }}<span class="sr-only"> {{ $s->name }}</span></button>
+                            </form>
+                        </span>
+                        <details class="roster-edit">
+                            <summary>Ubah atau hapus<span class="sr-only"> {{ $s->name }}</span></summary>
+                            <form class="inline-edit" method="POST" action="{{ route('admin.kelas.subjects.update', $s->id) }}">
+                                @csrf @method('PUT')
+                                <label class="sr-only" for="f-mapel-{{ $s->id }}">Nama baru {{ $s->name }}</label>
+                                <input id="f-mapel-{{ $s->id }}" name="name" type="text" required maxlength="100" value="{{ $s->name }}">
+                                <button class="btn btn-secondary btn-sm" type="submit">Simpan nama</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.kelas.subjects.destroy', $s->id) }}" data-confirm="Hapus mapel {{ $s->name }}? Mapel yang sudah dipakai di jadwal tidak bisa dihapus; nonaktifkan saja.">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-danger-ghost btn-sm" type="submit"><x-admin.icon name="trash-2" />Hapus mapel</button>
+                            </form>
+                        </details>
                     </li>
                 @endforeach
             </ul>

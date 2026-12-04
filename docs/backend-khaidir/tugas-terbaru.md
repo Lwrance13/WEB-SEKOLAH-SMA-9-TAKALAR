@@ -48,13 +48,14 @@ Yang perlu diputuskan:
 
 ## Langkah 3 — Lengkapi fitur yang belum ada
 
-Kerjakan satu per satu, masing-masing dengan tes di `portal/tests/Feature/AdminSchoolDataTest.php` atau `AdminAccountTest.php`. Yahya membuat tampilannya setelah route dan aturan backend siap.
+**Update 5 Desember 2026:** butir 1–4 sudah dibuat (tampilan + backend + tes). Tugas Khaidir untuk butir itu sekarang **review**, bukan membuat ulang. Periksa aturan di `SchoolRoster.php` (`renameClass`, `deleteClass`, `updateStudent`, `deleteStudent`, `renameSubject`, `deleteSubject`, `endTeacherAssignments`) dan `AccountController.php` (`update`, `destroy`, `guardOperatorRemoval`). Tesnya ada di `AdminSchoolDataTest.php` dan `AdminAccountTest.php`.
 
-1. [ ] **Ganti nama kelas** (`PATCH admin/kelas/{id}`). Nama tetap unik tanpa membedakan huruf besar/kecil.
-2. [ ] **Hapus kelas kosong** (`DELETE admin/kelas/{id}`). Tolak penghapusan jika kelas masih punya keanggotaan, penugasan, jadwal, atau riwayat absensi. Foreign key memakai `restrict`, jadi tampilkan pesan yang jelas, bukan error 500.
-3. [ ] **Edit nama dan NIS siswa.** NIS baru tidak boleh dipakai siswa lain.
-4. [ ] **Ubah peran akun** (Operator/Guru) dan **nonaktifkan akun** tanpa menghapus riwayat. Operator tidak boleh mencabut peran operator dari dirinya sendiri atau dari operator terakhir.
-5. [ ] **Ekspor data kelas ke Excel**, dengan format yang sama seperti templat impor, supaya data bisa diperbaiki lalu diimpor ulang.
+1. [x] **Ganti nama kelas** (`PATCH admin/kelas/{id}`), unik tanpa membedakan huruf besar/kecil. — review
+2. [x] **Hapus kelas** (`DELETE admin/kelas/{id}`). Ditolak jika kelas punya jadwal atau pertemuan absensi. Jika tidak, keanggotaan dan penugasan guru ikut dihapus, lalu siswa yang tidak lagi punya kelas maupun riwayat absensi juga dihapus. — review: apakah aturan ini sudah sesuai kebutuhan sekolah?
+3. [x] **Edit nama dan NIS siswa** (`admin/kelas/{id}/siswa/{membership}`), plus **hapus permanen** siswa yang salah input (ditolak jika sudah punya riwayat absensi; untuk itu pakai "Keluarkan"). — review
+4. [x] **Ubah nama/email/peran akun** (`admin/akun/{id}/ubah`) dan **hapus akun** tanpa riwayat. Tidak bisa mencabut operator dari diri sendiri atau operator terakhir. Mencabut peran Guru mengakhiri semua penugasan kelasnya. Akun yang punya konten/jadwal/absensi tidak bisa dihapus. Belum ada kolom "nonaktif"; cara sementara: cabut peran dan atur ulang sandinya. — review; putuskan apakah perlu kolom `is_active` (butuh migration manual).
+5. [ ] **Ekspor data kelas ke Excel**, dengan format yang sama seperti templat impor, supaya data bisa diperbaiki lalu diimpor ulang. — masih perlu dikerjakan.
+6. [x] **Ganti nama dan hapus mapel** (`PUT/DELETE admin/kelas/mapel/{id}`). Mapel yang sudah dipakai jadwal tidak bisa dihapus; nonaktifkan saja. — review
 
 Aturan kerja:
 

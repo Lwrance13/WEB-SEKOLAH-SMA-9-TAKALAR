@@ -35,10 +35,13 @@
                     @foreach($students as $s)
                         <li>
                             <span class="roster-main"><b>{{ $s->name }}</b><small>{{ str_starts_with((string) $s->setup_key, 'NIS-') ? 'NIS '.substr($s->setup_key, 4) : 'Tanpa NIS' }}@if($s->start_date > $today) · mulai {{ $date($s->start_date) }}@endif</small></span>
-                            <form method="POST" action="{{ route('admin.kelas.students.destroy', [$class->id, $s->id]) }}" data-confirm="Keluarkan {{ $s->name }} dari {{ $class->name }} mulai hari ini? Riwayat absensinya tetap tersimpan.">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-danger-ghost btn-sm" type="submit">Keluarkan<span class="sr-only"> {{ $s->name }}</span></button>
-                            </form>
+                            <span class="roster-actions">
+                                <a class="btn btn-secondary btn-sm" href="{{ route('admin.kelas.students.edit', [$class->id, $s->id]) }}">Ubah<span class="sr-only"> {{ $s->name }}</span></a>
+                                <form method="POST" action="{{ route('admin.kelas.students.destroy', [$class->id, $s->id]) }}" data-confirm="Keluarkan {{ $s->name }} dari {{ $class->name }} mulai hari ini? Riwayat absensinya tetap tersimpan.">
+                                    @csrf @method('DELETE')
+                                    <button class="btn btn-danger-ghost btn-sm" type="submit">Keluarkan<span class="sr-only"> {{ $s->name }}</span></button>
+                                </form>
+                            </span>
                         </li>
                     @endforeach
                 </ol>
@@ -89,7 +92,28 @@
                 <input id="f-student_start" name="start_date" type="date" required value="{{ old('start_date', $today) }}">
             </div>
             <button class="btn btn-primary btn-block" type="submit"><x-admin.icon name="user-plus" />Tambah siswa</button>
+            <p class="hint">Banyak siswa sekaligus? Gunakan <a class="text-link" href="{{ route('admin.kelas.import') }}">impor Excel</a>.</p>
         </form>
+        <section class="panel" aria-labelledby="judul-atur-kelas">
+            <h2 id="judul-atur-kelas">Pengaturan kelas</h2>
+            <form method="POST" action="{{ route('admin.kelas.update', $class->id) }}">
+                @csrf @method('PATCH')
+                <div class="field">
+                    <label for="f-class_name">Nama kelas</label>
+                    <input id="f-class_name" name="class_name" type="text" required maxlength="100" value="{{ old('class_name', $class->name) }}"
+                           @error('class_name') aria-invalid="true" aria-describedby="galat-class_name" @enderror>
+                    @include('admin.partials.field-error', ['field' => 'class_name'])
+                </div>
+                <button class="btn btn-secondary btn-block" type="submit"><x-admin.icon name="pencil" />Ganti nama</button>
+            </form>
+            <div class="danger-zone">
+                <p class="hint">Kelas yang sudah punya jadwal atau absensi tidak bisa dihapus.</p>
+                <form method="POST" action="{{ route('admin.kelas.destroy', $class->id) }}" data-confirm="Hapus kelas {{ $class->name }}? Siswa dan penugasan guru di kelas ini ikut dihapus.">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-danger-ghost btn-block" type="submit"><x-admin.icon name="trash-2" />Hapus kelas</button>
+                </form>
+            </div>
+        </section>
     </div>
 </div>
 @endsection

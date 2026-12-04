@@ -57,6 +57,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::post('/', [AccountController::class, 'store'])->name('store');
 		Route::get('{id}/sandi', [AccountController::class, 'editPassword'])->whereNumber('id')->name('password');
 		Route::patch('{id}/sandi', [AccountController::class, 'updatePassword'])->whereNumber('id')->name('password.update');
+		Route::get('{id}/ubah', [AccountController::class, 'edit'])->whereNumber('id')->name('edit');
+		Route::patch('{id}', [AccountController::class, 'update'])->whereNumber('id')->name('update');
+		Route::delete('{id}', [AccountController::class, 'destroy'])->whereNumber('id')->name('destroy');
 	});
 
 	Route::prefix('kelas')->name('kelas.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {
@@ -65,11 +68,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::get('mapel', [SchoolDataController::class, 'subjects'])->name('subjects');
 		Route::post('mapel', [SchoolDataController::class, 'storeSubject'])->name('subjects.store');
 		Route::patch('mapel/{id}', [SchoolDataController::class, 'toggleSubject'])->whereNumber('id')->name('subjects.toggle');
+		Route::put('mapel/{id}', [SchoolDataController::class, 'updateSubject'])->whereNumber('id')->name('subjects.update');
+		Route::delete('mapel/{id}', [SchoolDataController::class, 'destroySubject'])->whereNumber('id')->name('subjects.destroy');
 		Route::get('impor', [SchoolDataController::class, 'importForm'])->name('import');
 		Route::post('impor', [SchoolDataController::class, 'import'])->middleware('throttle:20,1')->name('import.store');
 		Route::get('impor/templat', [SchoolDataController::class, 'template'])->name('template');
 		Route::get('{id}', [SchoolDataController::class, 'show'])->whereNumber('id')->name('show');
+		Route::patch('{id}', [SchoolDataController::class, 'updateClass'])->whereNumber('id')->name('update');
+		Route::delete('{id}', [SchoolDataController::class, 'destroyClass'])->whereNumber('id')->name('destroy');
 		Route::post('{id}/siswa', [SchoolDataController::class, 'addStudent'])->whereNumber('id')->name('students.store');
+		Route::get('{id}/siswa/{membership}', [SchoolDataController::class, 'editStudent'])->whereNumber(['id', 'membership'])->name('students.edit');
+		Route::patch('{id}/siswa/{membership}', [SchoolDataController::class, 'updateStudent'])->whereNumber(['id', 'membership'])->name('students.update');
+		Route::delete('{id}/siswa/{membership}/hapus', [SchoolDataController::class, 'destroyStudent'])->whereNumber(['id', 'membership'])->name('students.purge');
 		Route::delete('{id}/siswa/{membership}', [SchoolDataController::class, 'removeStudent'])->whereNumber(['id', 'membership'])->name('students.destroy');
 		Route::post('{id}/guru', [SchoolDataController::class, 'assignTeacher'])->whereNumber('id')->name('teachers.store');
 		Route::delete('{id}/guru/{assignment}', [SchoolDataController::class, 'endAssignment'])->whereNumber(['id', 'assignment'])->name('teachers.destroy');

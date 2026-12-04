@@ -117,6 +117,60 @@ final class SchoolDataController
             fn ($message) => back()->with('error', $message));
     }
 
+    public function updateClass(Request $request, string $id): RedirectResponse
+    {
+        $classId = $this->classId($id);
+        $name = $this->name($request, 'class_name', 100);
+
+        return $this->attempt(fn () => $this->roster->renameClass($classId, $name),
+            fn () => to_route('admin.kelas.show', $classId)->with('success', "Nama kelas diubah menjadi {$name}."),
+            fn ($message) => back()->withErrors(['class_name' => $message])->withInput());
+    }
+
+    public function destroyClass(string $id): RedirectResponse
+    {
+        $class = DB::table('classes')->where('id', $id)->first(['id', 'name']) ?? abort(404);
+
+        return $this->attempt(fn () => $this->roster->deleteClass((int) $class->id),
+            fn () => to_route('admin.kelas.index')->with('success', "Kelas {$class->name} dihapus."),
+            fn ($message) => back()->with('error', $message));
+    }
+
+    public function editStudent(Request $request, string $id, string $membership): Response
+    {
+        $class = DB::table('classes')->where('id', $id)->first(['id', 'name']) ?? abort(404);
+        $student = $this->membershipStudent($class->id, $membership);
+        $student->nis = str_starts_with((string) $student->setup_key, 'NIS-') ? substr($student->setup_key, 4) : '';
+        $student->has_attendance = DB::table('meeting_rosters')->where('student_id', $student->id)->exists();
+
+        return $this->page($request, 'admin.classes.student', compact('class', 'student', 'membership'));
+    }
+
+    public function updateStudent(Request $request, string $id, string $membership): RedirectResponse
+    {
+        $student = $this->membershipStudent($this->classId($id), $membership);
+        $data = $request->validate(['name' => 'required|string|max:255', 'nis' => 'nullable|string|max:20'], [], ['name' => 'nama siswa', 'nis' => 'NIS']);
+        try {
+            $name = SchoolRoster::cleanName($data['name']);
+            $nis = SchoolRoster::cleanNis($data['nis'] ?? '');
+        } catch (DomainException $e) {
+            return back()->withErrors(['name' => 'Nama atau NIS: '.$e->getMessage()])->withInput();
+        }
+
+        return $this->attempt(fn () => $this->roster->updateStudent((int) $student->id, $name, $nis),
+            fn () => to_route('admin.kelas.show', $id)->with('success', "Data {$name} disimpan."),
+            fn ($message) => back()->withErrors(['nis' => $message])->withInput());
+    }
+
+    public function destroyStudent(string $id, string $membership): RedirectResponse
+    {
+        $student = $this->membershipStudent($this->classId($id), $membership);
+
+        return $this->attempt(fn () => $this->roster->deleteStudent((int) $student->id),
+            fn () => to_route('admin.kelas.show', $id)->with('success', "{$student->name} dihapus."),
+            fn ($message) => back()->with('error', $message));
+    }
+
     public function subjects(Request $request): Response
     {
         $subjects = DB::table('subjects')->orderByDesc('is_active')->orderBy('name')->get(['id', 'name', 'is_active']);
@@ -142,6 +196,27 @@ final class SchoolDataController
         return back()->with('success', $subject->is_active
             ? "Mapel {$subject->name} dinonaktifkan. Jadwal lama tetap ada, tetapi guru tidak bisa memilihnya untuk jadwal baru."
             : "Mapel {$subject->name} diaktifkan lagi.");
+    }
+
+    public function updateSubject(Request $request, string $id): RedirectResponse
+    {
+        $subjectId = (int) (DB::table('subjects')->where('id', $id)->value('id') ?? abort(404));
+        $field = "subject_{$subjectId}";
+        $request->merge([$field => $request->input('name')]);
+        $name = $this->name($request, $field, 100);
+
+        return $this->attempt(fn () => $this->roster->renameSubject($subjectId, $name),
+            fn () => back()->with('success', "Nama mapel diubah menjadi {$name}."),
+            fn ($message) => back()->with('error', $message));
+    }
+
+    public function destroySubject(string $id): RedirectResponse
+    {
+        $subject = DB::table('subjects')->where('id', $id)->first(['id', 'name']) ?? abort(404);
+
+        return $this->attempt(fn () => $this->roster->deleteSubject((int) $subject->id),
+            fn () => back()->with('success', "Mapel {$subject->name} dihapus."),
+            fn ($message) => back()->with('error', $message));
     }
 
     public function importForm(Request $request): Response
@@ -241,6 +316,13 @@ final class SchoolDataController
     private function classId(string $id): int
     {
         return (int) (DB::table('classes')->where('id', $id)->value('id') ?? abort(404));
+    }
+
+    private function membershipStudent(int $classId, string $membership): object
+    {
+        return DB::table('class_memberships as cm')->join('students', 'students.id', '=', 'cm.student_id')
+            ->where('cm.id', $membership)->where('cm.class_id', $classId)
+            ->first(['students.id', 'students.name', 'students.setup_key']) ?? abort(404);
     }
 
     private function dateRule(): array

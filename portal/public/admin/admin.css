@@ -210,6 +210,14 @@ td:first-child{width:36%;overflow-wrap:anywhere}
 .roster-main b{display:block;font-weight:700;overflow-wrap:anywhere}
 .roster-main small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .roster .is-off b{color:var(--muted);font-weight:600}
+.roster-actions{display:flex;flex:none;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.roster li.roster-wrap{flex-wrap:wrap}
+.roster-edit{flex-basis:100%}
+.roster-edit summary{cursor:pointer;color:var(--muted);font-size:13px;width:max-content}
+.roster-edit[open] summary{margin-bottom:8px}
+.roster-edit form{margin-top:8px}
+.inline-edit{display:flex;gap:8px;flex-wrap:wrap}
+.inline-edit input{flex:1 1 180px;min-width:0}
 .import-result{margin-bottom:24px}
 .tally{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px}
 .tally div{min-width:130px;padding:10px 14px;border-radius:var(--r);background:var(--sky)}
@@ -222,3 +230,4 @@ td:first-child{width:36%;overflow-wrap:anywhere}
     .head-actions{width:100%}
     .head-actions .btn{flex:1 1 100%}
 }
+ul.error-text{margin:6px 0 0;padding-left:18px}

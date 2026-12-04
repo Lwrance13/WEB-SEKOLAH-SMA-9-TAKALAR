@@ -63,6 +63,80 @@ final class SchoolRoster
         return $id;
     }
 
+    public function renameClass(int $id, string $name): void
+    {
+        $this->assertUniqueName('classes', $id, $name, "Kelas {$name} sudah ada.");
+        DB::table('classes')->where('id', $id)->update(['name' => $name, 'updated_at' => now()]);
+    }
+
+    /** Hapus kelas yang belum dipakai jadwal/absensi beserta siswa yang tidak terdaftar di kelas lain. */
+    public function deleteClass(int $id): void
+    {
+        DB::table('classes')->where('id', $id)->lockForUpdate()->first() ?? throw new DomainException('Kelas sudah dihapus.');
+        if (DB::table('schedules')->where('class_id', $id)->exists() || DB::table('meetings')->where('class_id', $id)->exists()) {
+            throw new DomainException('Kelas ini sudah punya jadwal atau absensi sehingga tidak bisa dihapus. Keluarkan siswanya dan akhiri penugasan guru saja.');
+        }
+        $studentIds = DB::table('class_memberships')->where('class_id', $id)->pluck('student_id')->unique();
+        DB::table('class_memberships')->where('class_id', $id)->delete();
+        DB::table('teaching_assignments')->where('class_id', $id)->delete();
+        DB::table('classes')->where('id', $id)->delete();
+        $this->deleteOrphanStudents($studentIds->all());
+    }
+
+    public function updateStudent(int $id, string $name, ?string $nis): void
+    {
+        $student = DB::table('students')->where('id', $id)->lockForUpdate()->first() ?? throw new DomainException('Siswa sudah dihapus.');
+        $key = $student->setup_key;
+        if ($nis !== null) {
+            $owner = DB::table('students')->where('setup_key', 'NIS-'.$nis)->where('id', '!=', $id)->value('name');
+            if ($owner !== null) {
+                throw new DomainException("NIS {$nis} sudah dipakai {$owner}.");
+            }
+            $key = 'NIS-'.$nis;
+        } elseif (str_starts_with((string) $key, 'NIS-')) {
+            $key = null;
+        }
+        DB::table('students')->where('id', $id)->update(['name' => $name, 'setup_key' => $key, 'updated_at' => now()]);
+    }
+
+    /** Hapus siswa yang salah masuk. Siswa yang sudah punya absensi cukup dikeluarkan dari kelas. */
+    public function deleteStudent(int $id): void
+    {
+        DB::table('students')->where('id', $id)->lockForUpdate()->first() ?? throw new DomainException('Siswa sudah dihapus.');
+        if (DB::table('meeting_rosters')->where('student_id', $id)->exists()) {
+            throw new DomainException('Siswa ini sudah punya riwayat absensi sehingga tidak bisa dihapus. Gunakan tombol Keluarkan.');
+        }
+        DB::table('class_memberships')->where('student_id', $id)->delete();
+        DB::table('students')->where('id', $id)->delete();
+    }
+
+    public function renameSubject(int $id, string $name): void
+    {
+        $this->assertUniqueName('subjects', $id, $name, "Mapel {$name} sudah ada.");
+        DB::table('subjects')->where('id', $id)->update(['name' => $name, 'updated_at' => now()]);
+    }
+
+    public function deleteSubject(int $id): void
+    {
+        DB::table('subjects')->where('id', $id)->lockForUpdate()->first() ?? throw new DomainException('Mapel sudah dihapus.');
+        if (DB::table('schedules')->where('subject_id', $id)->exists() || DB::table('meetings')->where('subject_id', $id)->exists()) {
+            throw new DomainException('Mapel ini sudah dipakai di jadwal guru sehingga tidak bisa dihapus. Nonaktifkan saja agar tidak bisa dipilih lagi.');
+        }
+        DB::table('subjects')->where('id', $id)->delete();
+    }
+
+    /** Akhiri semua penugasan guru mulai hari ini, misalnya saat peran Guru dicabut. */
+    public function endTeacherAssignments(int $userId): int
+    {
+        $today = self::today();
+        $deleted = DB::table('teaching_assignments')->where('user_id', $userId)->where('start_date', '>=', $today)->delete();
+        $ended = DB::table('teaching_assignments')->where('user_id', $userId)->where('start_date', '<', $today)
+            ->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', $today))
+            ->update(['end_date' => $this->dayBefore($today), 'updated_at' => now()]);
+
+        return $deleted + $ended;
+    }
+
     /** @return bool true jika mapel baru dibuat */
     public function addSubject(string $name): bool
     {
@@ -162,6 +236,25 @@ final class SchoolRoster
     {
         return $query->where($prefix.'start_date', '<=', $date)
             ->where(fn ($q) => $q->whereNull($prefix.'end_date')->orWhere($prefix.'end_date', '>=', $date));
+    }
+
+    private function assertUniqueName(string $table, int $id, string $name, string $message): void
+    {
+        DB::table($table)->where('id', $id)->lockForUpdate()->first() ?? throw new DomainException('Data sudah dihapus.');
+        if (DB::table($table)->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->where('id', '!=', $id)->exists()) {
+            throw new DomainException($message);
+        }
+    }
+
+    private function deleteOrphanStudents(array $ids): void
+    {
+        if ($ids === []) {
+            return;
+        }
+        DB::table('students')->whereIn('id', $ids)
+            ->whereNotExists(fn ($q) => $q->from('class_memberships')->whereColumn('class_memberships.student_id', 'students.id'))
+            ->whereNotExists(fn ($q) => $q->from('meeting_rosters')->whereColumn('meeting_rosters.student_id', 'students.id'))
+            ->delete();
     }
 
     private function dayBefore(string $date): string

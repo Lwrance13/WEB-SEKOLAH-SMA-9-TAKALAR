@@ -29,7 +29,7 @@
                         @endforelse
                     </span></td>
                     <td class="date-cell">{{ $user->created_at ? \Illuminate\Support\Carbon::parse($user->created_at)->timezone('Asia/Makassar')->format('d/m/Y H:i').' WITA' : '-' }}</td>
-                    <td><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></td>
+                    <td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.edit', $user->id) }}"><x-admin.icon name="pencil" />Ubah<span class="sr-only"> {{ $user->name }}</span></a><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></div></td>
                 </tr>
             @endforeach
         </tbody>
@@ -47,7 +47,7 @@
             </span></div>
             <h2>{{ $user->name }}@if($user->id === $operator->id) <span class="hint">(Anda)</span>@endif</h2>
             <p class="hint email-cell">{{ $user->email }}</p>
-            <div class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></div>
+            <div class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.edit', $user->id) }}"><x-admin.icon name="pencil" />Ubah<span class="sr-only"> {{ $user->name }}</span></a><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></div>
         </article>
     @endforeach
 </div>

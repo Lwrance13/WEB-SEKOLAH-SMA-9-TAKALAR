@@ -164,4 +164,107 @@ final class AdminSchoolDataTest extends TestCase
         self::assertSame([['Nama siswa', 'Kelas', 'NIS']], $book->getSheetByName('Siswa')->rangeToArray('A1:C1'));
         @unlink($path);
     }
+
+    private function seedClass(string $name, string $student, ?string $nis = null): array
+    {
+        $class = DB::table('classes')->insertGetId(['name' => $name, 'created_at' => now(), 'updated_at' => now()]);
+        $sid = DB::table('students')->insertGetId(['name' => $student, 'setup_key' => $nis ? "NIS-{$nis}" : null, 'created_at' => now(), 'updated_at' => now()]);
+        $mid = DB::table('class_memberships')->insertGetId(['student_id' => $sid, 'class_id' => $class, 'start_date' => '2026-01-01']);
+
+        return [$class, $sid, $mid];
+    }
+
+    private function seedSchedule(int $classId, int $subjectId): int
+    {
+        return DB::table('schedules')->insertGetId(['teacher_id' => $this->teacher->id, 'class_id' => $classId, 'subject_id' => $subjectId,
+            'kind' => 'once', 'date' => '2026-01-05', 'start_date' => '2026-01-05', 'end_date' => '2026-01-05',
+            'start_time' => '08:00', 'end_time' => '09:00', 'period' => '1']);
+    }
+
+    public function test_operator_renames_and_deletes_a_class(): void
+    {
+        [$class, $student] = $this->seedClass("X Demo {$this->key}", "Siswa {$this->key}");
+        DB::table('classes')->insert(['name' => "XI Demo {$this->key}", 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('teaching_assignments')->insert(['user_id' => $this->teacher->id, 'class_id' => $class, 'start_date' => '2026-01-01']);
+        $this->actingAs($this->operator, 'web');
+
+        $this->get(route('admin.kelas.show', $class))->assertOk()->assertSeeText('Pengaturan kelas')->assertSeeText('Hapus kelas');
+        $this->patch(route('admin.kelas.update', $class), ['class_name' => "xi demo {$this->key}"])->assertSessionHasErrors('class_name');
+        $this->patch(route('admin.kelas.update', $class), ['class_name' => "X-A Demo {$this->key}"])->assertRedirect(route('admin.kelas.show', $class));
+        $this->assertDatabaseHas('classes', ['id' => $class, 'name' => "X-A Demo {$this->key}"]);
+
+        $this->delete(route('admin.kelas.destroy', $class))->assertRedirect(route('admin.kelas.index'));
+        $this->assertDatabaseMissing('classes', ['id' => $class]);
+        $this->assertDatabaseMissing('students', ['id' => $student]);
+        $this->assertDatabaseMissing('teaching_assignments', ['class_id' => $class]);
+    }
+
+    public function test_class_and_subject_used_by_a_schedule_cannot_be_deleted(): void
+    {
+        [$class] = $this->seedClass("X Jadwal {$this->key}", "Siswa {$this->key}");
+        $subject = DB::table('subjects')->insertGetId(['name' => "Mapel {$this->key}", 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->seedSchedule($class, $subject);
+        $this->actingAs($this->operator, 'web')->from(route('admin.kelas.show', $class));
+
+        $this->delete(route('admin.kelas.destroy', $class))->assertSessionHas('error');
+        $this->delete(route('admin.kelas.subjects.destroy', $subject))->assertSessionHas('error');
+        $this->assertDatabaseHas('classes', ['id' => $class]);
+        $this->assertDatabaseHas('subjects', ['id' => $subject]);
+    }
+
+    public function test_operator_renames_and_deletes_an_unused_subject(): void
+    {
+        $subject = DB::table('subjects')->insertGetId(['name' => "Mapel {$this->key}", 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($this->operator, 'web')->from(route('admin.kelas.subjects'));
+
+        $this->get(route('admin.kelas.subjects'))->assertOk()->assertSeeText('Hapus mapel');
+        $this->put(route('admin.kelas.subjects.update', $subject), ['name' => "Biologi {$this->key}"])->assertSessionHas('success');
+        $this->assertDatabaseHas('subjects', ['id' => $subject, 'name' => "Biologi {$this->key}"]);
+        $this->delete(route('admin.kelas.subjects.destroy', $subject))->assertSessionHas('success');
+        $this->assertDatabaseMissing('subjects', ['id' => $subject]);
+    }
+
+    public function test_operator_edits_and_deletes_a_student(): void
+    {
+        [$class, $student, $membership] = $this->seedClass("X Siswa {$this->key}", "Siswa A {$this->key}", '9001');
+        $this->seedClass("X Lain {$this->key}", "Siswa B {$this->key}", '9002');
+        $this->actingAs($this->operator, 'web');
+
+        $this->get(route('admin.kelas.students.edit', [$class, $membership]))->assertOk()->assertSee('value="9001"', false);
+        $this->from(route('admin.kelas.students.edit', [$class, $membership]))
+            ->patch(route('admin.kelas.students.update', [$class, $membership]), ['name' => "Siswa A {$this->key}", 'nis' => '9002'])
+            ->assertSessionHasErrors('nis');
+        $this->patch(route('admin.kelas.students.update', [$class, $membership]), ['name' => "Siswa Baru {$this->key}", 'nis' => '9003'])
+            ->assertRedirect(route('admin.kelas.show', $class));
+        $this->assertDatabaseHas('students', ['id' => $student, 'name' => "Siswa Baru {$this->key}", 'setup_key' => 'NIS-9003']);
+
+        $this->delete(route('admin.kelas.students.purge', [$class, $membership]))->assertRedirect(route('admin.kelas.show', $class));
+        $this->assertDatabaseMissing('students', ['id' => $student]);
+        $this->assertDatabaseMissing('class_memberships', ['id' => $membership]);
+    }
+
+    public function test_student_with_attendance_history_cannot_be_deleted(): void
+    {
+        [$class, $student, $membership] = $this->seedClass("X Hadir {$this->key}", "Siswa {$this->key}");
+        $subject = DB::table('subjects')->insertGetId(['name' => "Mapel {$this->key}", 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+        $meeting = DB::table('meetings')->insertGetId(['schedule_id' => $this->seedSchedule($class, $subject), 'teacher_id' => $this->teacher->id,
+            'class_id' => $class, 'subject_id' => $subject, 'date' => '2026-01-05', 'start_time' => '08:00', 'end_time' => '09:00', 'period' => '1']);
+        DB::table('meeting_rosters')->insert(['meeting_id' => $meeting, 'student_id' => $student]);
+        $this->actingAs($this->operator, 'web');
+
+        $this->get(route('admin.kelas.students.edit', [$class, $membership]))->assertOk()->assertSeeText('sudah punya riwayat absensi')->assertDontSee(route('admin.kelas.students.purge', [$class, $membership]));
+        $this->from(route('admin.kelas.show', $class))->delete(route('admin.kelas.students.purge', [$class, $membership]))->assertSessionHas('error');
+        $this->assertDatabaseHas('students', ['id' => $student]);
+    }
+
+    public function test_teachers_cannot_edit_or_delete_class_data(): void
+    {
+        [$class, , $membership] = $this->seedClass("X Guru {$this->key}", "Siswa {$this->key}");
+        $this->actingAs($this->teacher, 'web');
+
+        $this->patch(route('admin.kelas.update', $class), ['class_name' => 'Ganti'])->assertForbidden();
+        $this->delete(route('admin.kelas.destroy', $class))->assertForbidden();
+        $this->delete(route('admin.kelas.students.purge', [$class, $membership]))->assertForbidden();
+        $this->assertDatabaseHas('classes', ['id' => $class]);
+    }
 }

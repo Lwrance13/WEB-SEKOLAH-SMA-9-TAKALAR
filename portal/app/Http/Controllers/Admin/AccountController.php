@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Attendance\SchoolRoster;
 use App\Http\Requests\ResetAccountPasswordRequest;
 use App\Http\Requests\StoreAccountRequest;
 use App\Models\User;
+use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -16,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AccountController
 {
@@ -111,6 +114,118 @@ class AccountController
 
         return $request->expectsJson() ? response()->json(['message' => $message])
             : to_route('admin.akun.index')->with('success', $message);
+    }
+
+    public function edit(Request $request, string $id): Response
+    {
+        $account = User::findOrFail($id);
+        $isTeacher = DB::table('user_permissions')->where('user_id', $account->id)->where('permission', 'manage-attendance')->exists();
+        $history = $this->historyLabel($account->id);
+
+        return $this->page($request, 'admin.accounts.edit', compact('account', 'isTeacher', 'history'));
+    }
+
+    public function update(Request $request, string $id, SchoolRoster $roster): RedirectResponse
+    {
+        $account = User::findOrFail($id);
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+        $data = $request->validate([
+            'name' => ['bail', 'required', 'string', 'max:255'],
+            'email' => ['bail', 'required', 'string', 'max:254', 'email:filter', Rule::unique('users', 'email')->ignore($account->id)],
+            'roles' => ['bail', 'required', 'array', 'min:1'],
+            'roles.*' => ['string', 'distinct', Rule::in(StoreAccountRequest::ROLES)],
+        ], (new StoreAccountRequest())->messages());
+        $operator = in_array('operator', $data['roles'], true);
+        $teacher = in_array('teacher', $data['roles'], true);
+
+        try {
+            $ended = DB::transaction(function () use ($account, $data, $operator, $teacher, $request, $roster): int {
+                $account = User::query()->lockForUpdate()->findOrFail($account->id);
+                if ($account->is_operator && ! $operator) {
+                    $this->guardOperatorRemoval($account, $request->user(), 'mencabut peran Operator');
+                }
+                $account->name = trim($data['name']);
+                $account->email = $data['email'];
+                $account->is_operator = $operator;
+                $account->saveOrFail();
+
+                $hasTeacher = DB::table('user_permissions')->where('user_id', $account->id)->where('permission', 'manage-attendance');
+                if ($teacher && ! $hasTeacher->exists()) {
+                    DB::table('user_permissions')->insert(['user_id' => $account->id, 'permission' => 'manage-attendance', 'created_at' => now(), 'updated_at' => now()]);
+                }
+                if (! $teacher && $hasTeacher->exists()) {
+                    $hasTeacher->delete();
+
+                    return $roster->endTeacherAssignments($account->id);
+                }
+
+                return 0;
+            }, 3);
+        } catch (DomainException $e) {
+            return to_route('admin.akun.edit', $id)->with('error', $e->getMessage())->withInput();
+        } catch (QueryException $error) {
+            Log::error('Akun gagal diubah.', ['sqlstate' => $error->getCode()]);
+
+            return to_route('admin.akun.edit', $id)->with('error', 'Perubahan belum disimpan. Silakan coba lagi.')->withInput();
+        }
+
+        return to_route('admin.akun.index')->with('success', "Akun {$data['email']} disimpan."
+            .($ended > 0 ? " Peran Guru dicabut dan {$ended} penugasan kelas diakhiri." : ''));
+    }
+
+    public function destroy(Request $request, string $id): RedirectResponse
+    {
+        $account = User::findOrFail($id);
+        try {
+            DB::transaction(function () use ($account, $request): void {
+                $account = User::query()->lockForUpdate()->findOrFail($account->id);
+                $this->guardOperatorRemoval($account, $request->user(), 'menghapus akun');
+                if (($history = $this->historyLabel($account->id)) !== null) {
+                    throw new DomainException("Akun ini sudah punya {$history} sehingga tidak bisa dihapus. Cabut perannya atau ganti kata sandinya agar tidak bisa dipakai masuk.");
+                }
+                DB::table('teaching_assignments')->where('user_id', $account->id)->delete();
+                DB::table('user_permissions')->where('user_id', $account->id)->delete();
+                $account->delete();
+            }, 3);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (QueryException $error) {
+            Log::error('Akun gagal dihapus.', ['sqlstate' => $error->getCode()]);
+
+            return back()->with('error', 'Akun belum dihapus. Silakan coba lagi.');
+        }
+
+        return to_route('admin.akun.index')->with('success', "Akun {$account->email} dihapus.");
+    }
+
+    private function guardOperatorRemoval(User $account, User $actor, string $action): void
+    {
+        if ($account->is($actor)) {
+            throw new DomainException("Anda tidak bisa {$action} untuk akun Anda sendiri.");
+        }
+        if ($account->is_operator && User::query()->where('is_operator', true)->lockForUpdate()->count() <= 1) {
+            throw new DomainException('Ini operator terakhir. Jadikan akun lain operator lebih dulu.');
+        }
+    }
+
+    /** Riwayat yang membuat akun tidak boleh dihapus; null jika aman dihapus. */
+    private function historyLabel(int $userId): ?string
+    {
+        $checks = [
+            'konten Berita/Pengumuman/Agenda' => DB::table('publications')->where('author_id', $userId),
+            'jadwal mengajar' => DB::table('schedules')->where('teacher_id', $userId),
+            'riwayat absensi' => DB::table('attendance_records')->where('recorded_by', $userId),
+            'riwayat koreksi absensi' => DB::table('attendance_corrections')->where('actor_id', $userId),
+        ];
+        foreach ($checks as $label => $query) {
+            if ($query->exists()) {
+                return $label;
+            }
+        }
+
+        return null;
     }
 
     private function failed(StoreAccountRequest $request, string $message, int $status): RedirectResponse|JsonResponse
