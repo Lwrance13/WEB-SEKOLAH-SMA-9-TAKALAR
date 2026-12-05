@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Auth\EloquentUserProvider;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use PDOException;
 use Tests\TestCase;
@@ -37,6 +40,22 @@ final class DatabaseOutageTest extends TestCase
     public function test_other_query_errors_remain_server_errors(): void
     {
         $this->get('/_uji/db/1146')->assertStatus(500)->assertDontSee('Situs sedang dalam pemeliharaan');
+    }
+
+    public function test_operator_session_during_outage_still_gets_public_and_maintenance_pages(): void
+    {
+        $provider = new class(app('hash'), \App\Models\User::class) extends EloquentUserProvider
+        {
+            public function retrieveById($identifier)
+            {
+                throw new QueryException('mysql', 'select * from users', [], new PDOException('SQLSTATE[HY000] [2002] Pesan uji'));
+            }
+        };
+        Auth::guard('web')->setProvider($provider);
+        $session = ['login_web_'.sha1(SessionGuard::class) => 1];
+
+        $this->withSession($session)->get(route('public.profil'))->assertOk()->assertDontSee('Mode operator');
+        $this->withSession($session)->get('/_uji/db/2002')->assertStatus(503)->assertSee('Situs sedang dalam pemeliharaan');
     }
 
     public function test_debug_mode_keeps_original_error(): void

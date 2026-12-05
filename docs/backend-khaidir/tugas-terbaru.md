@@ -8,7 +8,7 @@ Dokumen ini menyerahkan fitur-fitur baru dari branch `frontend/yahya` kepada Kha
 | `818e1a3` | Operator mengatur ulang sandi dan halaman *Lupa kata sandi?* | **Akun pengguna → Atur ulang sandi**, `/lupa-kata-sandi` |
 | `52d491f` | Kelas, siswa, mapel, penugasan guru, dan impor Excel/CSV | **Data kelas** |
 | `356288b` | Ubah/hapus kelas, siswa, mapel, dan akun | **Data kelas → (kelas) → Pengaturan kelas / Ubah**, **Mata pelajaran → Ubah atau hapus**, **Akun pengguna → Ubah** |
-| *(commit ini)* | **Terbaru:** operator mengubah isi situs publik (Beranda, Profil, Kontak, Penerimaan) dan bar operator di situs publik | **Situs publik**; bar kuning *Mode operator* di atas situs saat operator login |
+| `f4f599a` | **Terbaru:** operator mengubah isi situs publik (Beranda, Profil, Kontak, Penerimaan) dan bar operator di situs publik | **Situs publik**; bar kuning *Mode operator* di atas situs saat operator login |
 
 Fitur-fitur ini menggantikan perintah CLI `attendance:account`, `attendance:permission grant`, dan `attendance:setup` di hosting, karena InfinityFree tidak menyediakan terminal. Perintah CLI tetap ada untuk laptop.
 
@@ -21,7 +21,7 @@ git pull
 cd portal
 composer install
 php artisan migrate        # tidak ada migration baru; harus "Nothing to migrate"
-php vendor\bin\phpunit     # harus lulus semua (390 tes, sekitar 4 menit)
+php vendor\bin\phpunit     # harus lulus semua (391 tes, sekitar 4 menit)
 ```
 
 - [ ] Semua tes lulus di laptop Khaidir.
@@ -47,6 +47,7 @@ Yang perlu diputuskan:
 
 - [ ] **Hak akses.** Saat ini menu Akun pengguna dan Data kelas memakai gate `manage-publications`, jadi semua operator publikasi boleh mengelolanya. Dokumen T033 membedakan *operator publikasi* dan *operator penyiapan*. Putuskan apakah perlu izin terpisah (misalnya `manage-school-data` di `user_permissions`). Jika perlu, tambahkan gate dan tes `403`.
 - [ ] **Isi situs publik** (`app/Support/SiteSettings.php`, `Admin/SiteSettingsController.php`, tes `AdminSiteSettingsTest.php`). Isian disimpan sebagai JSON di `storage/app/site-settings.json` (tanpa migration) dan menimpa `config('site.*')` saat aplikasi mulai. Periksa: validasi (NPSN 8 angka, URL hanya http/https), penulisan atomik, dan berkas JSON rusak yang diabaikan lalu dicatat di log. Putuskan apakah kelak dipindah ke tabel `settings`.
+  - *Sudah direview 5 Desember 2026:* validasi, penulisan atomik, dan JSON rusak sudah benar. Ditemukan dan diperbaiki satu bug: saat database putus, operator yang masih login mendapat error 500 di halaman publik dan halaman pemeliharaan, karena bar operator mencari akun ke database. Sekarang pengecekan dibungkus `rescue()` sehingga bar disembunyikan dan halaman tetap tampil (tes `DatabaseOutageTest::test_operator_session_during_outage_still_gets_public_and_maintenance_pages`). Yang masih perlu diputuskan Khaidir hanya soal tabel `settings`.
 - [ ] **Cek ekstensi `zip` di server.** `.xlsx` membutuhkan `ZipArchive`. Bersama Syahlan, unggah satu `.xlsx` kecil di menu Impor. Jika muncul pesan "simpan sebagai CSV", catat bahwa server hanya mendukung CSV.
 
 ## Langkah 3 — Lengkapi fitur yang belum ada

@@ -155,6 +155,16 @@ Isian disimpan di `htdocs/laravel/storage/app/site-settings.json`, bukan di data
 - **Jangan menimpa atau menghapus** berkas ini saat update. Paket upload tidak berisi berkas ini.
 - Ikut sertakan berkas ini dalam backup mingguan: unduh lewat File Manager bersama dump SQL.
 
+**Uji setelah upload (Arfan):**
+
+1. Masuk sebagai operator, buka **Situs publik**, isi bagian Kontak, lalu klik **Simpan perubahan**. Harus muncul pesan hijau *Isi situs publik disimpan*.
+2. Buka `/kontak` di jendela penyamaran (tanpa login). Data baru harus tampil, dan bar kuning tidak muncul.
+3. Isi NPSN dengan `12ab` lalu simpan. Harus ditolak dengan pesan *NPSN terdiri dari 8 angka*.
+4. Masuk sebagai guru lewat `/guru/login`, lalu buka `/admin/situs`. Harus muncul halaman 403, dan bar kuning tidak tampil di `/profil`.
+5. Sebagai operator, buka detail sebuah pengumuman dan klik **Ubah halaman ini**. Harus terbuka form edit pengumuman itu.
+
+Kelima langkah ini sudah lulus di laptop (uji browser otomatis, 5 Desember 2026).
+
 ## Tugas akun, izin, dan CSV selama uji coba
 
 **Membuat akun operator atau guru tidak perlu laptop.** Masuk sebagai operator, buka menu **Akun pengguna** → **Tambah akun**, isi nama, email, dan kata sandi, lalu centang peran **Operator** dan/atau **Guru**. Akun langsung tersimpan di database server.

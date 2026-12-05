@@ -19,7 +19,8 @@
 </head>
 <body>
     <a class="skip" href="#konten">Langsung ke isi</a>
-    @can('manage-publications')
+    {{-- Mencari akun butuh database; saat database putus bar disembunyikan agar halaman tetap tampil. --}}
+    @if(rescue(static fn () => auth('web')->user()?->can('manage-publications') === true, false, false))
         @php($operatorEdit = trim($__env->yieldContent('operator-edit')) ?: match (true) {
             request()->routeIs('public.home') => route('admin.situs.edit').'#beranda',
             request()->routeIs('public.profil') => route('admin.situs.edit').'#profil',
@@ -37,7 +38,7 @@
                 <a href="{{ route('admin.publikasi.index') }}"><x-admin.icon name="layout-dashboard" />Panel operator</a>
             </span>
         </div></div>
-    @endcan
+    @endif
     <div class="utility"><div class="wrap utility-inner">
         <span><x-admin.icon name="map-pin" />{{ config('site.region') }}</span>
         @if($frontendPreview ?? false)
