@@ -1,6 +1,23 @@
-# Tugas terbaru Khaidir (backend) — per 4 Desember 2026
+# Tugas terbaru Khaidir (backend) — per 5 Desember 2026
 
 Dokumen ini menyerahkan fitur-fitur baru dari branch `frontend/yahya` kepada Khaidir untuk diperiksa dan dilanjutkan. Kerjakan berurutan dan centang setiap langkah yang sudah selesai.
+
+## Status saat ini (5 Desember 2026)
+
+- **Kode:** semua fitur di tabel bawah sudah ada di `frontend/yahya` sampai commit `b504a47`, dan 391 tes lulus.
+- **Production (InfinityFree):** 30 berkas pembaruan sudah diunggah lewat FTP oleh Yahya (Syahlan = penanggung jawab deploy). Ini termasuk `routes/web.php`, `app/*`, view admin, `layouts/public`, CSS, dan JS admin. Halaman `/admin/login` di production sudah tampil normal.
+- **Belum dilakukan di production:**
+  - Atur ulang kata sandi akun operator `muhyahya1302@sman9.com` lewat phpMyAdmin. Berkas SQL-nya ada di laptop Yahya, di folder `deploy/infinityfree/build/rahasia/`, dan tidak di-commit. Minta ke Yahya bila perlu.
+  - Uji lengkap di browser oleh Arfan.
+
+**Urutan kerja Khaidir sekarang:**
+
+1. Langkah 1: tarik kode dan jalankan tes.
+2. Langkah 2: review aturan data dan putuskan hak akses `manage-school-data`.
+3. Langkah 3 butir 5: **ekspor data kelas ke Excel**. Ini satu-satunya fitur yang belum dibuat.
+4. Langkah 4: serahkan lewat PR.
+
+Bantu juga Yahya menjalankan SQL reset sandi di phpMyAdmin bila diminta.
 
 | Commit | Fitur | Menu di panel operator |
 |---|---|---|
@@ -58,7 +75,20 @@ Yang perlu diputuskan:
 2. [x] **Hapus kelas** (`DELETE admin/kelas/{id}`). Ditolak jika kelas punya jadwal atau pertemuan absensi. Jika tidak, keanggotaan dan penugasan guru ikut dihapus, lalu siswa yang tidak lagi punya kelas maupun riwayat absensi juga dihapus. — review: apakah aturan ini sudah sesuai kebutuhan sekolah?
 3. [x] **Edit nama dan NIS siswa** (`admin/kelas/{id}/siswa/{membership}`), plus **hapus permanen** siswa yang salah input (ditolak jika sudah punya riwayat absensi; untuk itu pakai "Keluarkan"). — review
 4. [x] **Ubah nama/email/peran akun** (`admin/akun/{id}/ubah`) dan **hapus akun** tanpa riwayat. Tidak bisa mencabut operator dari diri sendiri atau operator terakhir. Mencabut peran Guru mengakhiri semua penugasan kelasnya. Akun yang punya konten/jadwal/absensi tidak bisa dihapus. Belum ada kolom "nonaktif"; cara sementara: cabut peran dan atur ulang sandinya. — review; putuskan apakah perlu kolom `is_active` (butuh migration manual).
-5. [ ] **Ekspor data kelas ke Excel**, dengan format yang sama seperti templat impor, supaya data bisa diperbaiki lalu diimpor ulang. — masih perlu dikerjakan.
+5. [ ] **Ekspor data kelas ke Excel**, dengan format yang sama seperti templat impor, supaya data bisa diperbaiki lalu diimpor ulang. — **masih perlu dikerjakan (tugas utama Khaidir sekarang).**
+   - Acuan format: `SchoolDataController::template()`. Lembar `Siswa` (Nama siswa, Kelas, NIS), `Guru` (Email guru, Kelas), dan `Mapel` (Mata pelajaran). Kolom NIS diformat teks (`@`) agar angka 0 di depan tidak hilang.
+   - Route usulan: `GET admin/kelas/impor/ekspor`, nama `admin.kelas.export`. Taruh di grup `kelas` di `routes/web.php` (dekat route `impor/templat`) supaya gate-nya sama dengan impor.
+   - Isi data:
+     - Hanya keanggotaan dan penugasan guru yang masih aktif (`end_date` kosong atau ≥ hari ini).
+     - Mapel diisi yang aktif saja.
+     - Urutkan per kelas lalu nama.
+   - Ambil data lewat metode baru di `SchoolRoster` (misalnya `exportRows()`), bukan query di controller. Hasilnya dialirkan dengan `streamDownload` seperti templat, dengan header `Cache-Control: private, no-store`.
+   - Tes di `AdminSchoolDataTest.php`:
+     - Guru tanpa izin operator mendapat `403`.
+     - Berkas hasil ekspor bisa diimpor ulang tanpa error dan tanpa menambah data ganda.
+     - NIS berawalan 0 tetap utuh.
+   - Tampilan (bagian Yahya): tambahkan tombol **Unduh data kelas (Excel)** di halaman Impor dan daftar kelas. Khaidir boleh menambahkan tombolnya sendiri dengan pola `<x-admin.icon name="..."/>` yang sudah ada.
+   - Tidak perlu migration. Setelah selesai, Syahlan cukup mengunggah berkas yang berubah ke hosting.
 6. [x] **Ganti nama dan hapus mapel** (`PUT/DELETE admin/kelas/mapel/{id}`). Mapel yang sudah dipakai jadwal tidak bisa dihapus; nonaktifkan saja. — review
 
 Aturan kerja:
