@@ -19,6 +19,25 @@
 </head>
 <body>
     <a class="skip" href="#konten">Langsung ke isi</a>
+    @can('manage-publications')
+        @php($operatorEdit = trim($__env->yieldContent('operator-edit')) ?: match (true) {
+            request()->routeIs('public.home') => route('admin.situs.edit').'#beranda',
+            request()->routeIs('public.profil') => route('admin.situs.edit').'#profil',
+            request()->routeIs('public.kontak') => route('admin.situs.edit').'#kontak',
+            request()->routeIs('public.penerimaan') => route('admin.situs.edit').'#penerimaan',
+            request()->routeIs('public.pengumuman') => route('admin.publikasi.index', ['type' => 'announcement']),
+            request()->routeIs('public.berita') => route('admin.publikasi.index', ['type' => 'news']),
+            request()->routeIs('public.agenda') => route('admin.publikasi.index', ['type' => 'event']),
+            default => null,
+        })
+        <div class="operator-bar"><div class="wrap operator-bar-inner">
+            <span class="operator-bar-who"><x-admin.icon name="shield-check" />Mode operator</span>
+            <span class="operator-bar-actions">
+                @if($operatorEdit)<a class="operator-bar-edit" href="{{ $operatorEdit }}"><x-admin.icon name="square-pen" />Ubah halaman ini</a>@endif
+                <a href="{{ route('admin.publikasi.index') }}"><x-admin.icon name="layout-dashboard" />Panel operator</a>
+            </span>
+        </div></div>
+    @endcan
     <div class="utility"><div class="wrap utility-inner">
         <span><x-admin.icon name="map-pin" />{{ config('site.region') }}</span>
         @if($frontendPreview ?? false)

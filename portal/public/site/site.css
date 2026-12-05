@@ -332,3 +332,12 @@ main:focus{outline:none}
     .wide-photo{aspect-ratio:4/3}
     .notfound{padding:48px 0 64px}
 }
+.operator-bar{background:var(--gold-soft);border-bottom:1px solid #f0dc9c;color:var(--navy);font-size:14px;font-weight:600}
+.operator-bar-inner{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.operator-bar span,.operator-bar a{display:inline-flex;align-items:center;gap:6px}
+.operator-bar svg{width:16px;height:16px}
+.operator-bar-actions{gap:6px 16px;flex-wrap:wrap}
+.operator-bar a{min-height:32px;color:var(--blue-2);text-decoration:underline;text-underline-offset:3px}
+.operator-bar a.operator-bar-edit{padding:4px 12px;border-radius:var(--r);background:var(--navy);color:#fff;text-decoration:none}
+.operator-bar a.operator-bar-edit:hover{background:var(--blue-2)}
+.operator-bar a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}

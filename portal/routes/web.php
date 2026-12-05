@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\PublicationController;
 use App\Http\Controllers\Admin\SchoolDataController;
 use App\Http\Controllers\Admin\SessionController;
+use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\HomeController;
@@ -49,6 +50,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::patch('{id}/tarik', [PublicationController::class, 'unpublish'])->whereNumber('id')->name('unpublish');
 		Route::get('{id}/hapus', [PublicationController::class, 'confirmDelete'])->whereNumber('id')->name('confirm-delete');
 		Route::delete('{id}', [PublicationController::class, 'destroy'])->whereNumber('id')->name('destroy');
+	});
+
+	Route::prefix('situs')->name('situs.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {
+		Route::get('/', [SiteSettingsController::class, 'edit'])->name('edit');
+		Route::put('/', [SiteSettingsController::class, 'update'])->name('update');
 	});
 
 	Route::prefix('akun')->name('akun.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {

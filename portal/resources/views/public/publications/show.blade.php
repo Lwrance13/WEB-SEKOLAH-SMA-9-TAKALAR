@@ -1,6 +1,7 @@
 @extends('layouts.public')
 @php($meta = config('admin.types')[$item->type])
 @section('title', $item->title)
+@section('operator-edit', route('admin.publikasi.edit', $item->id))
 @section('content')
 <x-public.page-head :title="$item->title" :parent="$meta['label']" :parent-url="route('public.'.$meta['path'])" />
 <div class="wrap detail-grid">

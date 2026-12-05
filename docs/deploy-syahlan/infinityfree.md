@@ -145,6 +145,16 @@ Untuk **perubahan tampilan atau fitur**:
 
 Lakukan update **di luar jam sekolah**.
 
+## Isi situs publik (Beranda, Profil, Kontak, Penerimaan)
+
+**Tidak perlu update kode untuk mengganti isi halaman.** Operator membuka menu **Situs publik** di panel, mengisi angka Beranda, sejarah, visi–misi, kepala sekolah, NPSN, alamat, telepon, email, peta, jadwal, dan persyaratan penerimaan, lalu klik **Simpan perubahan**. Saat operator login, situs publik menampilkan bar kuning **Mode operator** dengan tombol **Ubah halaman ini**.
+
+Isian disimpan di `htdocs/laravel/storage/app/site-settings.json`, bukan di database.
+
+- Folder `storage/app` harus bisa ditulis. Jika muncul pesan *server tidak bisa menulis berkas pengaturan*, periksa izin folder itu di File Manager (`755`).
+- **Jangan menimpa atau menghapus** berkas ini saat update. Paket upload tidak berisi berkas ini.
+- Ikut sertakan berkas ini dalam backup mingguan: unduh lewat File Manager bersama dump SQL.
+
 ## Tugas akun, izin, dan CSV selama uji coba
 
 **Membuat akun operator atau guru tidak perlu laptop.** Masuk sebagai operator, buka menu **Akun pengguna** → **Tambah akun**, isi nama, email, dan kata sandi, lalu centang peran **Operator** dan/atau **Guru**. Akun langsung tersimpan di database server.

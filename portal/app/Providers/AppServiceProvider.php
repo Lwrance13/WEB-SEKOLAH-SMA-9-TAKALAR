@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Support\SiteSettings;
 use Illuminate\Auth\Access\Response as AccessResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,6 +18,8 @@ class AppServiceProvider extends ServiceProvider
 {
 	public function boot(): void
 	{
+		SiteSettings::apply();
+
 		Gate::define('manage-publications', static fn (User $user): AccessResponse => $user->is_operator === true
 			? AccessResponse::allow()
 			: AccessResponse::deny('Akun ini tidak memiliki izin untuk mengelola publikasi.'));
