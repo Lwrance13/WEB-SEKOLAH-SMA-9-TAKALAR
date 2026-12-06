@@ -24,6 +24,7 @@ final class AdminAccountTest extends TestCase
         $this->operator = new User(['name' => 'Operator uji akun', 'email' => "op-{$this->key}@example.test", 'password' => 'sandi-operator-uji']);
         $this->operator->is_operator = true;
         $this->operator->saveOrFail();
+        DB::table('user_permissions')->insert(['user_id' => $this->operator->id, 'permission' => 'manage-school-data']);
     }
 
     private function payload(array $override = []): array
@@ -169,6 +170,60 @@ final class AdminAccountTest extends TestCase
         DB::table('user_permissions')->insert(['user_id' => $user->id, 'permission' => 'manage-attendance']);
 
         return $user;
+    }
+
+    public function test_publisher_keeps_content_and_site_access_but_not_accounts_or_school_data(): void
+    {
+        $this->actingAs($this->operator, 'web')->get(route('admin.akun.index'))->assertOk();
+        // Izin eksplisit dicabut ketika sesi operator publikasi masih aktif.
+        DB::table('user_permissions')->where('user_id', $this->operator->id)->where('permission', 'manage-school-data')->delete();
+        $this->get(route('admin.publikasi.index'))->assertOk()->assertSee(route('admin.situs.edit'))
+            ->assertDontSee(route('admin.akun.index'))->assertDontSee(route('admin.kelas.index'));
+        $this->get(route('admin.akun.index'))->assertForbidden();
+        $this->post(route('admin.akun.store'), $this->payload())->assertForbidden();
+        $this->patch(route('admin.akun.password.update', $this->operator->id), [])->assertForbidden();
+        $this->get(route('admin.kelas.index'))->assertForbidden();
+        $this->post(route('admin.kelas.store'), ['name' => $this->key])->assertForbidden();
+        $this->post(route('admin.kelas.import.store'), [])->assertForbidden();
+        $this->assertDatabaseMissing('classes', ['name' => $this->key]);
+    }
+
+    public function test_setup_only_account_can_log_in_manage_and_cannot_publish_or_grant_itself_extra_roles(): void
+    {
+        $this->actingAs($this->operator, 'web')->post(route('admin.akun.store'), $this->payload(['roles' => ['setup']]))
+            ->assertRedirectToRoute('admin.akun.index')->assertSessionHasNoErrors();
+        $user = User::where('email', $this->payload()['email'])->firstOrFail();
+        Auth::guard('web')->logout();
+        $this->post(route('admin.login.store'), ['email' => $user->email, 'password' => $this->payload()['password']])
+            ->assertRedirectToRoute('admin.kelas.index');
+        $this->get(route('admin.login'))->assertRedirectToRoute('admin.kelas.index');
+        $this->get(route('admin.kelas.index'))->assertOk()->assertSee(route('admin.akun.index'))
+            ->assertDontSee(route('admin.publikasi.index'))->assertDontSee(route('admin.situs.edit'));
+        $this->get(route('admin.akun.index'))->assertOk()->assertSeeText('Operator penyiapan');
+        $this->get(route('admin.publikasi.index'))->assertForbidden();
+        $this->post(route('admin.publikasi.store'), [])->assertForbidden();
+        $this->get(route('admin.situs.edit'))->assertForbidden();
+        $this->get(route('teacher.dashboard'))->assertForbidden();
+        foreach ([['operator', 'setup'], ['teacher'], ['setup', 'teacher']] as $roles) {
+            $this->patch(route('admin.akun.update', $user->id), ['name' => $user->name, 'email' => $user->email, 'roles' => $roles])
+                ->assertSessionHas('error');
+        }
+        self::assertFalse($user->fresh()->is_operator);
+        self::assertFalse($this->hasTeacherPermission($user));
+        $this->get(route('admin.akun.index'))->assertOk();
+    }
+
+    public function test_setup_permission_can_be_added_then_removed_without_touching_teacher_permission(): void
+    {
+        $user = $this->teacherAccount();
+        $this->actingAs($this->operator, 'web');
+        foreach ([true, false] as $grant) {
+            $this->patch(route('admin.akun.update', $user->id), [
+                'name' => $user->name, 'email' => $user->email, 'roles' => $grant ? ['setup', 'teacher'] : ['teacher'],
+            ])->assertRedirectToRoute('admin.akun.index')->assertSessionHas('success');
+            self::assertSame($grant, $user->can('manage-school-data'));
+            self::assertTrue($this->hasTeacherPermission($user));
+        }
     }
 
     public function test_operator_edits_name_email_and_roles(): void

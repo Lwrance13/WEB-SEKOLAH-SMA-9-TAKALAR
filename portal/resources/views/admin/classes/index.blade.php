@@ -5,6 +5,7 @@
     <div><h1>Data kelas</h1><p>Kelas, siswa, dan guru pengampu. Guru hanya melihat kelas yang ditugaskan di sini.</p></div>
     <div class="head-actions">
         <a class="btn btn-secondary" href="{{ route('admin.kelas.subjects') }}"><x-admin.icon name="book-open" />Mata pelajaran <span class="pill">{{ $subjectCount }} aktif</span></a>
+        <a class="btn btn-secondary" href="{{ route('admin.kelas.export') }}"><x-admin.icon name="download" />Unduh data kelas (Excel)</a>
         <a class="btn btn-primary" href="{{ route('admin.kelas.import') }}"><x-admin.icon name="file-spreadsheet" />Impor dari Excel</a>
     </div>
 </div>

@@ -1,0 +1,5 @@
+source: ../../tugas-terbaru.md
+requirements:
+  izin_operator: [1, 2, 5]
+  hapus_kelas: [3, 5]
+  ekspor_kelas: [4, 5]

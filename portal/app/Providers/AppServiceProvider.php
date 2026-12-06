@@ -23,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
 		Gate::define('manage-publications', static fn (User $user): AccessResponse => $user->is_operator === true
 			? AccessResponse::allow()
 			: AccessResponse::deny('Akun ini tidak memiliki izin untuk mengelola publikasi.'));
+		Gate::define(User::SCHOOL_DATA, static fn (User $user): bool => DB::table('user_permissions')
+			->where('user_id', $user->getKey())->where('permission', User::SCHOOL_DATA)->exists());
 		Gate::define('manage-attendance', static fn (User $user): AccessResponse => DB::table('user_permissions')
 			->where('user_id', $user->getKey())->where('permission', 'manage-attendance')->exists()
 			? AccessResponse::allow()

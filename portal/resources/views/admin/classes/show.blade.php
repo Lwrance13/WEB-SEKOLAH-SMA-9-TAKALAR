@@ -107,8 +107,8 @@
                 <button class="btn btn-secondary btn-block" type="submit"><x-admin.icon name="pencil" />Ganti nama</button>
             </form>
             <div class="danger-zone">
-                <p class="hint">Kelas yang sudah punya jadwal atau absensi tidak bisa dihapus.</p>
-                <form method="POST" action="{{ route('admin.kelas.destroy', $class->id) }}" data-confirm="Hapus kelas {{ $class->name }}? Siswa dan penugasan guru di kelas ini ikut dihapus.">
+                <p class="hint">Kelas yang sudah punya jadwal atau absensi tidak bisa dihapus. Data induk siswa tetap tersimpan.</p>
+                <form method="POST" action="{{ route('admin.kelas.destroy', $class->id) }}" data-confirm="Hapus kelas {{ $class->name }}? Keanggotaan siswa dan penugasan guru di kelas ini akan dihapus. Data induk siswa tetap tersimpan.">
                     @csrf @method('DELETE')
                     <button class="btn btn-danger-ghost btn-block" type="submit"><x-admin.icon name="trash-2" />Hapus kelas</button>
                 </form>

@@ -10,7 +10,7 @@ Dokumen ini menyerahkan fitur-fitur baru dari branch `frontend/yahya` kepada Kha
   - Atur ulang kata sandi akun operator `muhyahya1302@sman9.com` lewat phpMyAdmin. Berkas SQL-nya ada di laptop Yahya, di folder `deploy/infinityfree/build/rahasia/`, dan tidak di-commit. Minta ke Yahya bila perlu.
   - Uji lengkap di browser oleh Arfan.
 
-**Urutan kerja Khaidir sekarang:**
+**Urutan kerja awal per 5 Desember** (untuk hasil terbaru lihat [verifikasi dan serah terima 7 Desember](lanjutan-admin/plan.md)):
 
 1. Langkah 1: tarik kode dan jalankan tes.
 2. Langkah 2: review aturan data dan putuskan hak akses `manage-school-data`.
@@ -41,7 +41,7 @@ php artisan migrate        # tidak ada migration baru; harus "Nothing to migrate
 php vendor\bin\phpunit     # harus lulus semua (391 tes, sekitar 4 menit)
 ```
 
-- [ ] Semua tes lulus di laptop Khaidir.
+- [x] Seluruh PHPUnit backend lulus di laptop Khaidir pada 7 Desember: 397 tes, 3.532 asersi. Hasil ini berlaku untuk branch `backend/khaidir-admin`, bukan hosting.
 
 ## Langkah 2 — Periksa aturan data (review kode)
 
@@ -62,7 +62,7 @@ Berkas yang perlu dibaca:
 
 Yang perlu diputuskan:
 
-- [ ] **Hak akses.** Saat ini menu Akun pengguna dan Data kelas memakai gate `manage-publications`, jadi semua operator publikasi boleh mengelolanya. Dokumen T033 membedakan *operator publikasi* dan *operator penyiapan*. Putuskan apakah perlu izin terpisah (misalnya `manage-school-data` di `user_permissions`). Jika perlu, tambahkan gate dan tes `403`.
+- [x] **Hak akses.** Di branch usulan, menu Akun pengguna dan Data kelas memakai izin eksplisit `manage-school-data`, terpisah dari `manage-publications`. Pembatasan berlaku juga untuk reset sandi, impor dan ekspor. Lihat [prosedur sebelum deploy](lanjutan-admin/izin-penyiapan.md).
 - [ ] **Isi situs publik** (`app/Support/SiteSettings.php`, `Admin/SiteSettingsController.php`, tes `AdminSiteSettingsTest.php`). Isian disimpan sebagai JSON di `storage/app/site-settings.json` (tanpa migration) dan menimpa `config('site.*')` saat aplikasi mulai. Periksa: validasi (NPSN 8 angka, URL hanya http/https), penulisan atomik, dan berkas JSON rusak yang diabaikan lalu dicatat di log. Putuskan apakah kelak dipindah ke tabel `settings`.
   - *Sudah direview 5 Desember 2026:* validasi, penulisan atomik, dan JSON rusak sudah benar. Ditemukan dan diperbaiki satu bug: saat database putus, operator yang masih login mendapat error 500 di halaman publik dan halaman pemeliharaan, karena bar operator mencari akun ke database. Sekarang pengecekan dibungkus `rescue()` sehingga bar disembunyikan dan halaman tetap tampil (tes `DatabaseOutageTest::test_operator_session_during_outage_still_gets_public_and_maintenance_pages`). Yang masih perlu diputuskan Khaidir hanya soal tabel `settings`.
 - [ ] **Cek ekstensi `zip` di server.** `.xlsx` membutuhkan `ZipArchive`. Bersama Syahlan, unggah satu `.xlsx` kecil di menu Impor. Jika muncul pesan "simpan sebagai CSV", catat bahwa server hanya mendukung CSV.
@@ -72,14 +72,14 @@ Yang perlu diputuskan:
 **Update 4 Desember 2026 (commit `356288b`):** butir 1–4 sudah dibuat (tampilan + backend + tes). Tugas Khaidir untuk butir itu sekarang **review**, bukan membuat ulang. Periksa aturan di `SchoolRoster.php` (`renameClass`, `deleteClass`, `updateStudent`, `deleteStudent`, `renameSubject`, `deleteSubject`, `endTeacherAssignments`) dan `AccountController.php` (`update`, `destroy`, `guardOperatorRemoval`). Tesnya ada di `AdminSchoolDataTest.php` dan `AdminAccountTest.php`.
 
 1. [x] **Ganti nama kelas** (`PATCH admin/kelas/{id}`), unik tanpa membedakan huruf besar/kecil. — review
-2. [x] **Hapus kelas** (`DELETE admin/kelas/{id}`). Ditolak jika kelas punya jadwal atau pertemuan absensi. Jika tidak, keanggotaan dan penugasan guru ikut dihapus, lalu siswa yang tidak lagi punya kelas maupun riwayat absensi juga dihapus. — review: apakah aturan ini sudah sesuai kebutuhan sekolah?
+2. [x] **Hapus kelas** (`DELETE admin/kelas/{id}`). Ditolak jika kelas punya jadwal atau pertemuan absensi. **Perbaikan lokal 7 Desember:** jika kelas boleh dihapus, hanya kelas, keanggotaan siswa dan penugasan guru di kelas itu yang dihapus. Data induk siswa tetap tersimpan walaupun siswa tidak punya kelas lain. Hapus permanen siswa tetap merupakan tindakan terpisah. [Hasil pengujian langkah 3](lanjutan-admin/plan.md).
 3. [x] **Edit nama dan NIS siswa** (`admin/kelas/{id}/siswa/{membership}`), plus **hapus permanen** siswa yang salah input (ditolak jika sudah punya riwayat absensi; untuk itu pakai "Keluarkan"). — review
 4. [x] **Ubah nama/email/peran akun** (`admin/akun/{id}/ubah`) dan **hapus akun** tanpa riwayat. Tidak bisa mencabut operator dari diri sendiri atau operator terakhir. Mencabut peran Guru mengakhiri semua penugasan kelasnya. Akun yang punya konten/jadwal/absensi tidak bisa dihapus. Belum ada kolom "nonaktif"; cara sementara: cabut peran dan atur ulang sandinya. — review; putuskan apakah perlu kolom `is_active` (butuh migration manual).
-5. [ ] **Ekspor data kelas ke Excel**, dengan format yang sama seperti templat impor, supaya data bisa diperbaiki lalu diimpor ulang. — **masih perlu dikerjakan (tugas utama Khaidir sekarang).**
+5. [x] **Ekspor data kelas ke Excel** selesai di branch kerja lokal pada 7 Desember. Gunakan **Unduh data kelas (Excel)** dari menu **Data kelas** atau **Impor dari Excel**. [Bukti tes dan status staging](lanjutan-admin/plan.md).
    - Acuan format: `SchoolDataController::template()`. Lembar `Siswa` (Nama siswa, Kelas, NIS), `Guru` (Email guru, Kelas), dan `Mapel` (Mata pelajaran). Kolom NIS diformat teks (`@`) agar angka 0 di depan tidak hilang.
-   - Route usulan: `GET admin/kelas/impor/ekspor`, nama `admin.kelas.export`. Taruh di grup `kelas` di `routes/web.php` (dekat route `impor/templat`) supaya gate-nya sama dengan impor.
+  - Rute: `GET admin/kelas/impor/ekspor`, nama `admin.kelas.export`, di grup `kelas` dengan izin `manage-school-data` yang sama dengan impor.
    - Isi data:
-     - Hanya keanggotaan dan penugasan guru yang masih aktif (`end_date` kosong atau ≥ hari ini).
+    - Hanya keanggotaan dan penugasan guru yang sudah mulai dan belum berakhir pada tanggal ekspor (WITA). Data yang baru berlaku besok tidak disertakan. Untuk impor ulang tanpa perubahan gunakan tanggal pada nama berkas, selama data asal belum berubah.
      - Mapel diisi yang aktif saja.
      - Urutkan per kelas lalu nama.
    - Ambil data lewat metode baru di `SchoolRoster` (misalnya `exportRows()`), bukan query di controller. Hasilnya dialirkan dengan `streamDownload` seperti templat, dengan header `Cache-Control: private, no-store`.
@@ -99,9 +99,8 @@ Aturan kerja:
 
 ## Langkah 4 — Serahkan
 
-- [ ] Kerjakan di branch `backend/khaidir`, lalu ajukan PR ke `frontend/yahya`. Jangan force-push ke branch rekan.
-- [ ] Tulis daftar file yang berubah di deskripsi PR agar Syahlan bisa membuat paket upload.
-- [ ] Beri tahu Arfan bagian yang perlu diuji ulang.
+- Branch usulan `backend/khaidir-admin` dibuat terpisah agar branch Khaidir dan demo lama tetap utuh. Target PR: `frontend/yahya`; daftar berkas disertakan di deskripsi PR untuk Syahlan.
+- [Checklist penerimaan Arfan, Yahya dan Syahlan](lanjutan-admin/plan.md#sebelum-rilis--menunggu-tim). Belum ada persetujuan tim atau hasil staging untuk perubahan ini.
 
 ## Yang tidak boleh di-commit
 

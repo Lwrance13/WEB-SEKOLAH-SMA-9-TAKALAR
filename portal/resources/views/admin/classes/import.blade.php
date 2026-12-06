@@ -52,7 +52,9 @@
             <li><b>Mapel</b><code>Mata pelajaran</code></li>
         </ul>
         <p class="hint">Kelas yang belum ada dibuat otomatis. Data yang sudah ada tidak digandakan, jadi berkas yang sama aman diunggah ulang. Jika satu baris salah, tidak ada yang disimpan.</p>
+        <p class="hint">Unduhan berisi data aktif hari ini (WITA), bukan riwayat absensi. Untuk impor ulang tanpa mengubah penempatan, pilih tanggal yang tertera pada nama berkas. Jika lebih dari {{ \App\Attendance\SchoolDataImport::MAX_ROWS }} baris, bagi berkas sebelum mengimpor.</p>
         <div class="side-actions">
+            <a class="btn btn-secondary" href="{{ route('admin.kelas.export') }}"><x-admin.icon name="download" />Unduh data kelas (Excel)</a>
             <a class="btn btn-secondary" href="{{ route('admin.kelas.template') }}"><x-admin.icon name="download" />Unduh templat Excel</a>
         </div>
     </aside>
