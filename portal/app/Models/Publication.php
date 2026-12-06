@@ -33,6 +33,20 @@ class Publication extends Model
         return $query->where('type', $type)->where('status', self::STATUS_PUBLISHED);
     }
 
+    public function scopeMatchingKeyword(Builder $query, string $keyword): Builder
+    {
+        if ($keyword === '') {
+            return $query;
+        }
+
+        // Cari potongan teks secara harfiah: %, _ dan ! dalam isian bukan pola SQL.
+        $pattern = '%'.strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+
+        return $query->where(static fn (Builder $match) => $match
+            ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+            ->orWhereRaw("body LIKE ? ESCAPE '!'", [$pattern]));
+    }
+
     public function scopeLatestPublishedFirst(Builder $query): Builder
     {
         return $query->orderByDesc('published_at')->orderByDesc('id');

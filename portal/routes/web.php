@@ -9,6 +9,7 @@ use App\Http\Controllers\AgendaController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\PublicSearchController;
 use App\Http\Controllers\Teacher\AttendanceController;
 use App\Http\Controllers\Teacher\NotificationController;
 use App\Http\Controllers\Teacher\ReportController;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Route;
 // Seluruh rute di file ini mendapat grup middleware web dari bootstrap/app.php.
 Route::name('public.')->group(function () {
 	Route::get('/', HomeController::class)->name('home');
+	Route::get('/cari', PublicSearchController::class)->name('cari');
 	Route::view('/profil', 'public.profile')->name('profil');
 	Route::view('/kontak', 'public.contact')->name('kontak');
 	Route::view('/penerimaan', 'public.admissions')->name('penerimaan');

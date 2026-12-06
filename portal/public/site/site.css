@@ -179,6 +179,17 @@ main:focus{outline:none}
 .page-head p{margin-top:10px;font-size:17px;color:var(--muted);max-width:68ch}
 .page-body{padding:36px 0 72px}
 .list-narrow{max-width:880px}
+.public-search{overflow-wrap:anywhere}
+.public-search form{margin-bottom:28px}
+.public-search label{display:block;margin-bottom:6px;font-weight:700}
+.search-controls{display:flex;gap:8px}
+.search-controls input{flex:1;min-width:0;border:1px solid var(--field);border-radius:var(--r);padding:10px 14px;font:inherit;color:var(--ink)}
+.search-count,.public-search .empty h2{font-size:20px}
+.search-results{margin:12px 0 0;padding:0;list-style:none}
+.search-results li{padding:18px 0;border-bottom:1px solid var(--line)}
+.search-results h3{margin:8px 0 4px;font-size:20px}
+.search-results h3 a{color:var(--blue-2)}
+.search-results p{color:var(--muted);max-width:72ch}
 .news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .news-card img,.news-card .no-photo{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r)}
 .news-card .meta{margin:14px 0 6px}

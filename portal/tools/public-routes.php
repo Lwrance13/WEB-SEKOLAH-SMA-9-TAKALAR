@@ -33,6 +33,21 @@ Route::get('/', function (Request $request) use ($publicItems) {
     ]);
 })->name('public.home');
 
+Route::get('/cari', function (Request $request) use ($publicItems) {
+    $keyword = \App\Support\PublicationSearch::keyword($request);
+    $results = null;
+    if ($keyword !== '') {
+        $items = collect(array_keys(config('admin.types')))->flatMap(fn ($type) => $publicItems($request, $type))
+            ->filter(fn ($item) => mb_stripos($item->title, $keyword) !== false || mb_stripos($item->body, $keyword) !== false)
+            ->sortBy([['published_at', 'desc'], ['id', 'desc']])->values();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $results = new LengthAwarePaginator($items->forPage($page, 10)->values(), $items->count(), 10, $page, ['path' => $request->url()]);
+        $results->appends(['q' => $keyword, 'scenario' => $request->query('scenario')]);
+    }
+
+    return view('public.search', compact('keyword', 'results'));
+})->name('public.cari');
+
 foreach (['profil' => 'profile', 'kontak' => 'contact', 'penerimaan' => 'admissions'] as $path => $view) {
     Route::view('/'.$path, 'public.'.$view)->name('public.'.$path);
 }

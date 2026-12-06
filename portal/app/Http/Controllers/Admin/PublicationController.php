@@ -6,6 +6,7 @@ use App\Actions\CreatePublication;
 use App\Http\Requests\StorePublicationRequest;
 use App\Http\Requests\UpdatePublicationRequest;
 use App\Models\Publication;
+use App\Support\PublicationSearch;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,8 @@ class PublicationController
         $selectedStatus = $request->query('status') ?? '';
         abort_unless(in_array($selectedStatus, ['', Publication::STATUS_DRAFT, Publication::STATUS_PUBLISHED], true), 422, 'Status tidak valid.');
 
-        $query = Publication::query();
+        $keyword = PublicationSearch::keyword($request);
+        $query = Publication::query()->matchingKeyword($keyword);
         if ($selectedType !== '') {
             $query->where('type', $selectedType);
         }
@@ -32,7 +34,7 @@ class PublicationController
         }
         $daftar = $query->orderByDesc('updated_at')->orderByDesc('id')->paginate(15)->withQueryString();
 
-        return $this->page($request, 'admin.publications.index', compact('daftar', 'selectedType', 'selectedStatus'));
+        return $this->page($request, 'admin.publications.index', compact('daftar', 'selectedType', 'selectedStatus', 'keyword'));
     }
 
     public function create(Request $request): Response

@@ -5,7 +5,12 @@
     <div><h1>{{ $selectedType ? config('admin.types')[$selectedType]['label'] : 'Semua konten' }}</h1><p>Kelola publikasi yang tampil di situs sekolah.</p></div>
     <a class="btn btn-primary" href="{{ route('admin.publikasi.create', ['type' => $selectedType ?: 'announcement']) }}"><x-admin.icon name="plus" />Tambah konten</a>
 </div>
-<form class="filters" method="GET" action="{{ route('admin.publikasi.index') }}">
+<form class="filters" role="search" aria-label="Cari publikasi" method="GET" action="{{ route('admin.publikasi.index') }}">
+    <div class="field filter-keyword">
+        <label for="filter-q">Cari konten</label>
+        <input id="filter-q" name="q" type="search" placeholder="Cari judul atau isi" enterkeyhint="search"
+               maxlength="{{ \App\Support\PublicationSearch::MAX_LENGTH }}" value="{{ $keyword }}">
+    </div>
     <div class="field">
         <label for="filter-type">Jenis</label>
         <select id="filter-type" name="type">
@@ -29,9 +34,16 @@
 </form>
 @if($daftar->isEmpty())
     <div class="empty-admin">
-        <x-admin.icon name="file-text" /><h2>Tidak ada konten</h2>
+        <x-admin.icon name="file-text" />
+        @if($keyword !== '')
+        <h2>Tidak ada hasil pencarian</h2>
+        <p>Tidak ada konten yang cocok dengan kata kunci dan filter ini.</p>
+        <a class="text-link" href="{{ route('admin.publikasi.index', array_filter(['type' => $selectedType, 'status' => $selectedStatus])) }}">Hapus kata kunci</a>
+        @else
+        <h2>Tidak ada konten</h2>
         <p>Belum ada konten yang cocok dengan filter ini.</p>
         <a class="btn btn-primary" href="{{ route('admin.publikasi.create', ['type' => $selectedType ?: 'announcement']) }}">Tambah konten</a>
+        @endif
     </div>
 @else
     <div class="table-card">
