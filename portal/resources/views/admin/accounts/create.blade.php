@@ -37,7 +37,11 @@
             <legend>Peran <span class="req">Pilih minimal satu</span></legend>
             <label class="role-option">
                 <input type="checkbox" name="roles[]" value="operator" @checked(in_array('operator', $oldRoles, true))>
-                <span><b>Operator</b><small>Masuk di /admin/login. Mengelola Berita, Pengumuman, Agenda, dan akun.</small></span>
+                <span><b>Operator publikasi</b><small>Mengelola konten dan isi situs publik, bukan akun atau data kelas.</small></span>
+            </label>
+            <label class="role-option">
+                <input type="checkbox" name="roles[]" value="setup" @checked(in_array('setup', $oldRoles, true))>
+                <span><b>Operator penyiapan</b><small>Mengelola akun, sandi, data kelas dan impor. Berikan hanya kepada petugas yang ditunjuk sekolah.</small></span>
             </label>
             <label class="role-option">
                 <input type="checkbox" name="roles[]" value="teacher" @checked(in_array('teacher', $oldRoles, true))>

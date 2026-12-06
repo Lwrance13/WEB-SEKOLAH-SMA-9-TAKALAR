@@ -17,7 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             $request->routeIs('teacher.*') ? 'teacher.login' : 'admin.login'
         ));
         $middleware->redirectUsersTo(static fn (Request $request) => route(
-            $request->routeIs('teacher.*') ? 'teacher.dashboard' : 'admin.publikasi.index'
+            $request->routeIs('teacher.*') ? 'teacher.dashboard' : ($request->user()->adminHomeRoute()
+                ?? ($request->user()->can('manage-attendance') ? 'teacher.dashboard' : 'public.home'))
         ));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

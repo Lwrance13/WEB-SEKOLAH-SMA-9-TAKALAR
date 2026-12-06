@@ -19,6 +19,29 @@ final class SchoolRoster
         return Carbon::today(ScheduleDefinition::TIMEZONE)->toDateString();
     }
 
+    /** Snapshot untuk tiga lembar impor; tidak memuat absensi, akun lain, atau kunci internal. */
+    public function exportRows(string $date): array
+    {
+        return DB::transaction(function () use ($date): array {
+            $students = $this->activeOn(DB::table('class_memberships as m'), $date, 'm.')
+                ->join('classes as c', 'c.id', '=', 'm.class_id')->join('students as s', 's.id', '=', 'm.student_id')
+                ->orderBy('c.name')->orderBy('s.name')->orderBy('s.id')
+                ->get(['s.name', 's.setup_key', 'c.name as class_name']);
+            $teachers = $this->activeOn(DB::table('teaching_assignments as a'), $date, 'a.')
+                ->join('classes as c', 'c.id', '=', 'a.class_id')->join('users as u', 'u.id', '=', 'a.user_id')
+                ->join('user_permissions as p', 'p.user_id', '=', 'u.id')->where('p.permission', 'manage-attendance')
+                ->orderBy('c.name')->orderBy('u.name')->orderBy('u.id')->get(['u.email', 'c.name as class_name']);
+
+            return [
+                'Siswa' => $students->map(static fn ($s) => [$s->name, $s->class_name,
+                    str_starts_with((string) $s->setup_key, 'NIS-') ? substr($s->setup_key, 4) : null])->all(),
+                'Guru' => $teachers->map(static fn ($u) => [$u->email, $u->class_name])->all(),
+                'Mapel' => DB::table('subjects')->where('is_active', true)->orderBy('name')->orderBy('id')
+                    ->pluck('name')->map(static fn ($name) => [$name])->all(),
+            ];
+        });
+    }
+
     public static function cleanName(mixed $value, int $max = 255): string
     {
         $name = trim(preg_replace('/\s+/u', ' ', (string) $value) ?? '');
@@ -69,18 +92,16 @@ final class SchoolRoster
         DB::table('classes')->where('id', $id)->update(['name' => $name, 'updated_at' => now()]);
     }
 
-    /** Hapus kelas yang belum dipakai jadwal/absensi beserta siswa yang tidak terdaftar di kelas lain. */
+    /** Hapus kelas yang belum dipakai beserta relasinya, tanpa menghapus data induk siswa. */
     public function deleteClass(int $id): void
     {
         DB::table('classes')->where('id', $id)->lockForUpdate()->first() ?? throw new DomainException('Kelas sudah dihapus.');
         if (DB::table('schedules')->where('class_id', $id)->exists() || DB::table('meetings')->where('class_id', $id)->exists()) {
             throw new DomainException('Kelas ini sudah punya jadwal atau absensi sehingga tidak bisa dihapus. Keluarkan siswanya dan akhiri penugasan guru saja.');
         }
-        $studentIds = DB::table('class_memberships')->where('class_id', $id)->pluck('student_id')->unique();
         DB::table('class_memberships')->where('class_id', $id)->delete();
         DB::table('teaching_assignments')->where('class_id', $id)->delete();
         DB::table('classes')->where('id', $id)->delete();
-        $this->deleteOrphanStudents($studentIds->all());
     }
 
     public function updateStudent(int $id, string $name, ?string $nis): void
@@ -175,12 +196,13 @@ final class SchoolRoster
         $open = DB::table('class_memberships')->where('student_id', $student->id)
             ->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', $date))
             ->lockForUpdate()->get();
-        if ($open->contains(fn ($m) => $m->start_date > $date)) {
-            throw new DomainException("{$name} sudah dijadwalkan masuk kelas lain setelah tanggal berlaku.");
-        }
-        $current = $open->first();
+        $current = $open->first(fn ($m) => $m->start_date <= $date);
+        // Impor ulang kelas aktif tidak mengubah periode, termasuk jika sudah ada rencana pindah.
         if ($current !== null && (int) $current->class_id === $classId) {
             return 'same';
+        }
+        if ($open->contains(fn ($m) => $m->start_date > $date)) {
+            throw new DomainException("{$name} sudah dijadwalkan masuk kelas lain setelah tanggal berlaku.");
         }
         if ($current !== null) {
             if ($current->start_date === $date) {
@@ -204,11 +226,11 @@ final class SchoolRoster
         $open = DB::table('teaching_assignments')->where('user_id', $userId)->where('class_id', $classId)
             ->where(fn ($q) => $q->whereNull('end_date')->orWhere('end_date', '>=', $date))
             ->lockForUpdate()->get();
-        if ($open->contains(fn ($a) => $a->start_date > $date)) {
-            throw new DomainException('Guru ini sudah dijadwalkan mengajar kelas ini mulai tanggal lain.');
+        if ($open->contains(fn ($a) => $a->start_date <= $date)) {
+            return false;
         }
         if ($open->isNotEmpty()) {
-            return false;
+            throw new DomainException('Guru ini sudah dijadwalkan mengajar kelas ini mulai tanggal lain.');
         }
         DB::table('teaching_assignments')->insert(['user_id' => $userId, 'class_id' => $classId, 'start_date' => $date] + $this->stamp());
 
@@ -244,17 +266,6 @@ final class SchoolRoster
         if (DB::table($table)->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->where('id', '!=', $id)->exists()) {
             throw new DomainException($message);
         }
-    }
-
-    private function deleteOrphanStudents(array $ids): void
-    {
-        if ($ids === []) {
-            return;
-        }
-        DB::table('students')->whereIn('id', $ids)
-            ->whereNotExists(fn ($q) => $q->from('class_memberships')->whereColumn('class_memberships.student_id', 'students.id'))
-            ->whereNotExists(fn ($q) => $q->from('meeting_rosters')->whereColumn('meeting_rosters.student_id', 'students.id'))
-            ->delete();
     }
 
     private function dayBefore(string $date): string

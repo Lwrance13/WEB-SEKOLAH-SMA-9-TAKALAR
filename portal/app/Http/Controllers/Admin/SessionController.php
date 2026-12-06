@@ -39,9 +39,9 @@ class SessionController
 
             // Batas byte mengikuti operator:create. Guard sesi memutar ID dan token CSRF saat login berhasil.
             if (strlen($password) <= 72 && !str_contains($password, "\0") && Auth::guard('web')->attemptWhen(
-                $credentials, static fn (User $user): bool => $user->can('manage-publications')
+                $credentials, static fn (User $user): bool => $user->adminHomeRoute() !== null
             )) {
-                return to_route('admin.publikasi.index');
+                return to_route($request->user()->adminHomeRoute() ?? 'public.home');
             }
 
             $validator->errors()->add('email', 'Email atau kata sandi tidak sesuai.');

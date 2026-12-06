@@ -28,6 +28,9 @@ class AccountController
             ->select(['id', 'name', 'email', 'is_operator', 'created_at'])
             ->selectSub(DB::table('user_permissions')->selectRaw('count(*)')
                 ->whereColumn('user_permissions.user_id', 'users.id')
+                ->where('permission', User::SCHOOL_DATA), 'is_setup')
+            ->selectSub(DB::table('user_permissions')->selectRaw('count(*)')
+                ->whereColumn('user_permissions.user_id', 'users.id')
                 ->where('permission', 'manage-attendance'), 'is_teacher')
             ->orderBy('name')->orderBy('id')
             ->paginate(20);
@@ -56,11 +59,13 @@ class AccountController
                 $user->is_operator = in_array('operator', $roles, true);
                 $user->saveOrFail();
 
-                if (in_array('teacher', $roles, true)) {
-                    DB::table('user_permissions')->insert([
-                        'user_id' => $user->id, 'permission' => 'manage-attendance',
-                        'created_at' => now(), 'updated_at' => now(),
-                    ]);
+                foreach (['teacher' => 'manage-attendance', 'setup' => User::SCHOOL_DATA] as $role => $permission) {
+                    if (in_array($role, $roles, true)) {
+                        DB::table('user_permissions')->insert([
+                            'user_id' => $user->id, 'permission' => $permission,
+                            'created_at' => now(), 'updated_at' => now(),
+                        ]);
+                    }
                 }
 
                 return $user;
@@ -120,9 +125,10 @@ class AccountController
     {
         $account = User::findOrFail($id);
         $isTeacher = DB::table('user_permissions')->where('user_id', $account->id)->where('permission', 'manage-attendance')->exists();
+        $isSetup = $account->can(User::SCHOOL_DATA);
         $history = $this->historyLabel($account->id);
 
-        return $this->page($request, 'admin.accounts.edit', compact('account', 'isTeacher', 'history'));
+        return $this->page($request, 'admin.accounts.edit', compact('account', 'isTeacher', 'isSetup', 'history'));
     }
 
     public function update(Request $request, string $id, SchoolRoster $roster): RedirectResponse
@@ -139,10 +145,22 @@ class AccountController
         ], (new StoreAccountRequest())->messages());
         $operator = in_array('operator', $data['roles'], true);
         $teacher = in_array('teacher', $data['roles'], true);
+        $setup = in_array('setup', $data['roles'], true);
 
         try {
-            $ended = DB::transaction(function () use ($account, $data, $operator, $teacher, $request, $roster): int {
+            $ended = DB::transaction(function () use ($account, $data, $operator, $teacher, $setup, $request, $roster): int {
+                $this->lockSetupPermission($request->user());
                 $account = User::query()->lockForUpdate()->findOrFail($account->id);
+                $setupPermission = DB::table('user_permissions')->where('user_id', $account->id)->where('permission', User::SCHOOL_DATA);
+                if ($account->is($request->user()) && (! $setup || ($operator && ! $account->is_operator)
+                    || ($teacher && ! $account->can('manage-attendance')))) {
+                    throw new DomainException('Anda tidak bisa mencabut izin penyiapan atau menambah peran pada akun sendiri.');
+                }
+                if (! $setup) {
+                    $setupPermission->delete();
+                } elseif (! $setupPermission->exists()) {
+                    DB::table('user_permissions')->insert(['user_id' => $account->id, 'permission' => User::SCHOOL_DATA, 'created_at' => now(), 'updated_at' => now()]);
+                }
                 if ($account->is_operator && ! $operator) {
                     $this->guardOperatorRemoval($account, $request->user(), 'mencabut peran Operator');
                 }
@@ -180,6 +198,7 @@ class AccountController
         $account = User::findOrFail($id);
         try {
             DB::transaction(function () use ($account, $request): void {
+                $this->lockSetupPermission($request->user());
                 $account = User::query()->lockForUpdate()->findOrFail($account->id);
                 $this->guardOperatorRemoval($account, $request->user(), 'menghapus akun');
                 if (($history = $this->historyLabel($account->id)) !== null) {
@@ -198,6 +217,14 @@ class AccountController
         }
 
         return to_route('admin.akun.index')->with('success', "Akun {$account->email} dihapus.");
+    }
+
+    /** Pertahankan setidaknya izin pelaku sampai transaksi selesai, termasuk saat dua petugas saling mencabut izin. */
+    private function lockSetupPermission(User $actor): void
+    {
+        $permission = DB::table('user_permissions')->where('user_id', $actor->id)->where('permission', User::SCHOOL_DATA)
+            ->lockForUpdate()->first();
+        abort_if($permission === null, 403);
     }
 
     private function guardOperatorRemoval(User $account, User $actor, string $action): void

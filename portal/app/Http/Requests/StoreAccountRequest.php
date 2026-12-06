@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 final class StoreAccountRequest extends FormRequest
 {
-    public const ROLES = ['operator', 'teacher'];
+    public const ROLES = ['operator', 'setup', 'teacher'];
 
     protected $redirectRoute = 'admin.akun.create';
 

@@ -1,0 +1,7 @@
+plan: ../plan.md
+steps:
+  1: periksa_baseline_dan_akses
+  2: pisahkan_izin_dan_uji_peran
+  3: pertahankan_siswa_dan_uji_hapus_kelas
+  4: buat_ekspor_dan_uji_impor_ulang
+  5: verifikasi_dan_serah_terima

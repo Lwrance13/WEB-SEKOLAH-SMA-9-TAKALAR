@@ -251,6 +251,18 @@ final class SchoolDataController
 
     public function template(): StreamedResponse
     {
+        return $this->downloadWorkbook('templat-data-kelas.xlsx');
+    }
+
+    public function export(): StreamedResponse
+    {
+        $date = SchoolRoster::today();
+
+        return $this->downloadWorkbook("data-kelas-{$date}.xlsx", $this->roster->exportRows($date));
+    }
+
+    private function downloadWorkbook(string $filename, array $rows = []): StreamedResponse
+    {
         $book = new Spreadsheet();
         $sheets = [
             'Siswa' => ['Nama siswa', 'Kelas', 'NIS'],
@@ -265,8 +277,16 @@ final class SchoolDataController
                 $sheet->getColumnDimensionByColumn($i + 1)->setWidth($i === 0 ? 34 : 18);
             }
             $sheet->getStyle([1, 1, count($headers), 1])->getFont()->setBold(true);
-            // NIS disimpan sebagai teks agar angka 0 di depan tidak hilang.
-            $sheet->getStyle('C:C')->getNumberFormat()->setFormatCode('@');
+            if ($title === 'Siswa') {
+                $sheet->getStyle('C:C')->getNumberFormat()->setFormatCode('@');
+            }
+            foreach ($rows[$title] ?? [] as $r => $values) {
+                foreach ($values as $c => $value) {
+                    if ($value !== null) {
+                        $sheet->setCellValueExplicit([$c + 1, $r + 2], $value, DataType::TYPE_STRING);
+                    }
+                }
+            }
         }
         $help = $book->createSheet()->setTitle('Petunjuk');
         foreach ([
@@ -282,9 +302,16 @@ final class SchoolDataController
         $help->getColumnDimension('A')->setWidth(110);
         $book->setActiveSheetIndex(0);
 
-        return response()->streamDownload(static fn () => (new Xlsx($book))->save('php://output'), 'templat-data-kelas.xlsx', [
+        return response()->streamDownload(static function () use ($book): void {
+            try {
+                (new Xlsx($book))->save('php://output');
+            } finally {
+                $book->disconnectWorksheets();
+            }
+        }, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

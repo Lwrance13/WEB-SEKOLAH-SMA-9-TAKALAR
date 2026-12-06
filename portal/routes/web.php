@@ -57,7 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::put('/', [SiteSettingsController::class, 'update'])->name('update');
 	});
 
-	Route::prefix('akun')->name('akun.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {
+	Route::prefix('akun')->name('akun.')->middleware(['auth:web', 'auth.session', 'can:manage-school-data'])->group(function () {
 		Route::get('/', [AccountController::class, 'index'])->name('index');
 		Route::get('buat', [AccountController::class, 'create'])->name('create');
 		Route::post('/', [AccountController::class, 'store'])->name('store');
@@ -68,7 +68,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::delete('{id}', [AccountController::class, 'destroy'])->whereNumber('id')->name('destroy');
 	});
 
-	Route::prefix('kelas')->name('kelas.')->middleware(['auth:web', 'auth.session', 'can:manage-publications'])->group(function () {
+	Route::prefix('kelas')->name('kelas.')->middleware(['auth:web', 'auth.session', 'can:manage-school-data'])->group(function () {
 		Route::get('/', [SchoolDataController::class, 'index'])->name('index');
 		Route::post('/', [SchoolDataController::class, 'storeClass'])->name('store');
 		Route::get('mapel', [SchoolDataController::class, 'subjects'])->name('subjects');
@@ -79,6 +79,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 		Route::get('impor', [SchoolDataController::class, 'importForm'])->name('import');
 		Route::post('impor', [SchoolDataController::class, 'import'])->middleware('throttle:20,1')->name('import.store');
 		Route::get('impor/templat', [SchoolDataController::class, 'template'])->name('template');
+		Route::get('impor/ekspor', [SchoolDataController::class, 'export'])->name('export');
 		Route::get('{id}', [SchoolDataController::class, 'show'])->whereNumber('id')->name('show');
 		Route::patch('{id}', [SchoolDataController::class, 'updateClass'])->whereNumber('id')->name('update');
 		Route::delete('{id}', [SchoolDataController::class, 'destroyClass'])->whereNumber('id')->name('destroy');
