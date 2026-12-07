@@ -228,6 +228,13 @@ main:focus{outline:none}
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px}
 .card h2{font-size:18px;margin-bottom:6px}
 .card>p{color:var(--muted);font-size:15px}
+.admission-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.admission-form{display:grid;gap:18px;max-width:620px;overflow-wrap:anywhere}
+.admission-form label{display:block;font-weight:700;margin-bottom:6px}
+.admission-form input{width:100%;min-width:0;padding:11px 14px;border:1px solid var(--field);border-radius:var(--r);color:var(--ink);font:inherit}
+.admission-form input[aria-invalid=true]{border-color:#a12620}
+.admission-form .admission-error{color:#a12620}
+.admission-code{padding:12px;background:var(--sky);border-radius:var(--r);font-size:1.1rem;user-select:all}
 .fact-list div{padding:12px 0;border-bottom:1px solid var(--line)}
 .fact-list div:last-child{border-bottom:0;padding-bottom:0}
 .fact-list dt{font-size:13px;font-weight:700;color:var(--muted)}

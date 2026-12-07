@@ -1,6 +1,7 @@
 @php($currentType = $selectedType ?? ($item->type ?? ''))
 @php($onAccounts = request()->routeIs('admin.akun.*'))
 @php($onClasses = request()->routeIs('admin.kelas.*'))
+@php($onAdmissions = request()->routeIs('admin.pendaftaran.*'))
 @php($onSite = request()->routeIs('admin.situs.*'))
 @php($preview = $adminPreview ?? false)
 @php($canPublish = $preview || $operator->can('manage-publications'))
@@ -18,7 +19,7 @@
     <div class="side-body" id="menu-panel">
         <nav class="side-nav" aria-label="Menu panel">
             @if($canPublish)
-            <a href="{{ route('admin.publikasi.index') }}" @if($currentType === '' && !$onAccounts && !$onClasses && !$onSite) aria-current="page" @endif>
+            <a href="{{ route('admin.publikasi.index') }}" @if($currentType === '' && !$onAccounts && !$onClasses && !$onSite && !$onAdmissions) aria-current="page" @endif>
                 <x-admin.icon name="layout-list" />Semua konten
             </a>
             @foreach(config('admin.types') as $type => $meta)
@@ -33,6 +34,11 @@
             @endunless
             @endif
             @if($canSetup)
+            @if(config('admissions.enabled'))
+            <a href="{{ route('admin.pendaftaran.index') }}" @if($onAdmissions) aria-current="page" @endif>
+                <x-admin.icon name="clipboard-list" />Pendaftaran siswa
+            </a>
+            @endif
             <a href="{{ route('admin.kelas.index') }}" @if($onClasses) aria-current="page" @endif>
                 <x-admin.icon name="school" />Data kelas
             </a>
