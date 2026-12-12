@@ -78,7 +78,7 @@ final class AdminPublicationPagesTest extends TestCase
         $this->item('announcement', 'published');
         $expected = [$ids[0], ...array_reverse(array_slice($ids, 1))];
 
-        $filters = ['type' => 'announcement', 'status' => 'draft'];
+        $filters = ['type' => 'announcement', 'status' => 'draft', 'q' => 'uji-halaman'];
         $first = $this->get(route('admin.publikasi.index', $filters))->assertOk()
             ->assertViewHas('selectedType', 'announcement')->assertViewHas('selectedStatus', 'draft')
             ->assertSeeText('Halaman 1 dari 2');
@@ -94,6 +94,46 @@ final class AdminPublicationPagesTest extends TestCase
 
         $second = $this->get($next)->assertOk()->assertSeeText('Halaman 2 dari 2')->viewData('daftar');
         self::assertSame(array_slice($expected, 15), $second->getCollection()->modelKeys());
+    }
+
+    public function test_keyword_matches_title_or_body_and_respects_both_filters(): void
+    {
+        $byTitle = $this->item('news');
+        $byTitle->update(['title' => 'Jadwal Ujian Sekolah']);
+        $byBody = $this->item('news');
+        $byBody->update(['body' => 'Ruang ujian sekolah berubah.']);
+        $this->item('news');
+        $this->item('event')->update(['body' => 'Ujian sekolah']);
+        $this->item('news', 'published')->update(['body' => 'Ujian sekolah']);
+
+        $response = $this->get(route('admin.publikasi.index', ['q' => '  ujian sekolah  ', 'type' => 'news', 'status' => 'draft']))
+            ->assertOk()->assertSee('value="ujian sekolah"', false);
+        self::assertEqualsCanonicalizing([$byTitle->id, $byBody->id], $response->viewData('daftar')->getCollection()->modelKeys());
+    }
+
+    public function test_keyword_is_literal_and_an_empty_query_restores_the_list(): void
+    {
+        $match = $this->item();
+        $match->update(['title' => 'Target 50%_!']);
+        $other = $this->item();
+        $other->update(['title' => 'Target 5Xabc!']);
+        foreach (['%_!', '0'] as $q) {
+            // Gunakan judul dan isi deterministik agar kata kunci tidak kebetulan ada pada slug fixture.
+            $other->update(['body' => 'Isi biasa']);
+            $list = $this->get(route('admin.publikasi.index', ['q' => $q]))->assertOk()->viewData('daftar');
+            self::assertSame([$match->id], $list->getCollection()->modelKeys());
+        }
+        $this->get(route('admin.publikasi.index', ['q' => '   ']))->assertOk()->assertSeeText('2 konten');
+        $this->get(route('admin.publikasi.index', ['q' => 'tidak-ditemukan', 'status' => 'draft']))
+            ->assertOk()->assertSeeText('Tidak ada hasil pencarian')->assertSeeText('Hapus kata kunci')
+            ->assertSee(route('admin.publikasi.index', ['status' => 'draft']));
+    }
+
+    public function test_invalid_keyword_is_rejected(): void
+    {
+        foreach ([['x'], str_repeat('a', 101)] as $q) {
+            $this->get(route('admin.publikasi.index', ['q' => $q]))->assertUnprocessable();
+        }
     }
 
     public function test_create_form_defaults_to_announcement_and_accepts_each_supported_type(): void

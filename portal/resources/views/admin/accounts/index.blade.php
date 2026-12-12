@@ -2,12 +2,13 @@
 @section('title', 'Akun pengguna')
 @section('content')
 <div class="admin-head">
-    <div><h1>Akun pengguna</h1><p>Operator mengelola konten situs. Guru mengisi absensi di halaman guru.</p></div>
+    <div><h1>Akun pengguna</h1><p>Operator publikasi mengelola situs. Operator penyiapan mengelola akun dan data kelas. Guru mengisi absensi kelasnya.</p></div>
     <a class="btn btn-primary" href="{{ route('admin.akun.create') }}"><x-admin.icon name="user-plus" />Tambah akun</a>
 </div>
 @php
     $roles = static fn ($user) => array_filter([
-        $user->is_operator ? 'Operator' : null,
+        $user->is_operator ? 'Operator publikasi' : null,
+        $user->is_setup ? 'Operator penyiapan' : null,
         $user->is_teacher ? 'Guru' : null,
     ]);
 @endphp
@@ -28,7 +29,8 @@
                             <span class="badge badge-draft">Tanpa peran</span>
                         @endforelse
                     </span></td>
-                    <td class="date-cell">{{ $user->created_at ? \Illuminate\Support\Carbon::parse($user->created_at)->timezone('Asia/Makassar')->format('d/m/Y H:i').' WITA' : '-' }}</td>
+                    <td class="date-cell">{{ $user->created_at ? \Illuminate\Support\Carbon::parse($user->created_at)->timezone('Asia/Makassar')->format('d/m/Y H:i').' WITA' : '-' }}</td>
+
                     <td><div class="row-actions"><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.edit', $user->id) }}"><x-admin.icon name="pencil" />Ubah<span class="sr-only"> {{ $user->name }}</span></a><a class="btn btn-secondary btn-sm" href="{{ route('admin.akun.password', $user->id) }}"><x-admin.icon name="key-round" />Atur ulang sandi</a></div></td>
                 </tr>
             @endforeach

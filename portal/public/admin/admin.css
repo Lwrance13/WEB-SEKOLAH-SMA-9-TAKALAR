@@ -64,6 +64,7 @@ svg.lucide{width:20px;height:20px;stroke-width:2;flex:none}
 .error-summary ul{margin:8px 0 0;padding-left:22px}
 .filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;padding:16px 18px;margin-bottom:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
 .filters .field{margin:0}
+.filters .filter-keyword{flex:1 1 14rem;min-width:0}
 .filters .text-link{padding-block:10px}
 .count{margin-left:auto;align-self:center;color:var(--muted);font-size:14px}
 label,.label{display:block;margin-bottom:6px;font-size:14px;font-weight:700}

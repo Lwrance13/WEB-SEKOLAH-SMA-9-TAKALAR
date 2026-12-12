@@ -77,6 +77,11 @@ $app = Application::configure(basePath: $root)
         Route::post('/admin/logout', $unavailable)->name('admin.logout');
         Route::get('/admin/publikasi', function (Request $request) use ($prepare) {
             $items = collect($prepare($request));
+            $keyword = \App\Support\PublicationSearch::keyword($request);
+            if ($keyword !== '') {
+                $items = $items->filter(static fn ($item) => mb_stripos($item->title, $keyword) !== false
+                    || mb_stripos($item->body, $keyword) !== false);
+            }
             $type = $request->query('type', '');
             $status = $request->query('status', '');
             abort_unless(is_string($type) && ($type === '' || array_key_exists($type, config('admin.types'))), 422, 'Jenis konten tidak valid.');
@@ -93,7 +98,7 @@ $app = Application::configure(basePath: $root)
             $items = $items->sortByDesc('updated_at')->values();
             $page = max(1, (int) $request->query('page', 1));
             $daftar = new LengthAwarePaginator($items->forPage($page, 3)->values(), $items->count(), 3, $page, ['path' => $request->url(), 'query' => $request->query()]);
-            return view('admin.publications.index', ['daftar' => $daftar, 'selectedType' => $type, 'selectedStatus' => $status]);
+            return view('admin.publications.index', ['daftar' => $daftar, 'selectedType' => $type, 'selectedStatus' => $status, 'keyword' => $keyword]);
         })->name('admin.publikasi.index');
         Route::get('/admin/publikasi/buat', function (Request $request) use ($prepare) {
             $prepare($request);

@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@php($oldRoles = (array) old('roles', array_filter([$account->is_operator ? 'operator' : null, $isTeacher ? 'teacher' : null])))
+@php($oldRoles = (array) old('roles', array_filter([$account->is_operator ? 'operator' : null, $isSetup ? 'setup' : null, $isTeacher ? 'teacher' : null])))
 @php($self = $account->id === $operator->id)
 @section('title', 'Ubah akun')
 @section('content')
@@ -28,7 +28,11 @@
             <legend>Peran <span class="req">Pilih minimal satu</span></legend>
             <label class="role-option">
                 <input type="checkbox" name="roles[]" value="operator" @checked(in_array('operator', $oldRoles, true))>
-                <span><b>Operator</b><small>Mengelola konten situs, akun, dan Data kelas.@if($self) Anda tidak bisa mencabut peran ini dari akun sendiri.@endif</small></span>
+                <span><b>Operator publikasi</b><small>Mengelola konten dan isi situs publik.</small></span>
+            </label>
+            <label class="role-option">
+                <input type="checkbox" name="roles[]" value="setup" @checked(in_array('setup', $oldRoles, true))>
+                <span><b>Operator penyiapan</b><small>Mengelola akun, sandi, data kelas dan impor.@if($self) Anda tidak bisa mencabut izin penyiapan atau menambah peran pada akun sendiri.@endif</small></span>
             </label>
             <label class="role-option">
                 <input type="checkbox" name="roles[]" value="teacher" @checked(in_array('teacher', $oldRoles, true))>

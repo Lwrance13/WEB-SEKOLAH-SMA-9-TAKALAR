@@ -51,7 +51,7 @@
         @include('public.partials.brand')
         <button class="menu-toggle" type="button" aria-controls="navigasi" aria-expanded="true" aria-label="Tutup menu" data-site-menu hidden><x-admin.icon name="menu" /></button>
         <nav id="navigasi" class="site-nav" aria-label="Navigasi utama">
-            @foreach(['home' => 'Beranda', 'profil' => 'Profil', 'berita' => 'Berita', 'pengumuman' => 'Pengumuman', 'agenda' => 'Agenda', 'kontak' => 'Kontak'] as $name => $label)
+            @foreach(['home' => 'Beranda', 'profil' => 'Profil', 'berita' => 'Berita', 'pengumuman' => 'Pengumuman', 'agenda' => 'Agenda', 'kontak' => 'Kontak', 'cari' => 'Cari'] as $name => $label)
                 <a href="{{ route('public.'.$name) }}" @if(request()->routeIs('public.'.$name, 'public.'.$name.'.*')) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
             <a class="nav-cta" href="{{ route('public.penerimaan') }}" @if(request()->routeIs('public.penerimaan')) aria-current="page" @endif>Penerimaan siswa</a>
